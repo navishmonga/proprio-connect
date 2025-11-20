@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Header } from "@/components/layout/Header";
 import { Sidebar } from "@/components/layout/Sidebar";
+import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
+import { Separator } from "@/components/ui/separator";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -54,11 +56,16 @@ export default function TenantMessages() {
   ];
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <Header userRole="tenant" userName="Sarah Johnson" unreadNotifications={3} />
-      <div className="flex flex-1 overflow-hidden">
-        <Sidebar userRole="tenant" />
-        <main className="flex flex-1 overflow-hidden bg-background">
+    <SidebarProvider>
+      <Sidebar userRole="tenant" />
+      <SidebarInset>
+        <Header userRole="tenant" userName="Sarah Johnson" unreadNotifications={3} />
+        <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
+          <div className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
+            <SidebarTrigger className="-ml-1" />
+            <Separator orientation="vertical" className="mr-2 h-4" />
+          </div>
+          <main className="flex flex-1 overflow-hidden bg-background">
           <div className="flex w-full max-w-7xl flex-1 mx-auto">
             {/* Conversations List */}
             <aside className="w-80 border-r border-border bg-surface">
@@ -181,8 +188,9 @@ export default function TenantMessages() {
               </div>
             </div>
           </div>
-        </main>
-      </div>
-    </div>
+          </main>
+        </div>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }

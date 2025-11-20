@@ -1,13 +1,59 @@
 import { Header } from "@/components/layout/Header";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { StatCard } from "@/components/ui/stat-card";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { DollarSign, Building2, Wrench, MessageSquare, AlertCircle } from "lucide-react";
+import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
+import { Separator } from "@/components/ui/separator";
+import { ChartContainer, ChartConfig, ChartTooltip, ChartTooltipContent, ChartLegend, ChartLegendContent } from "@/components/ui/chart";
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Line, LineChart } from "recharts";
+import { DollarSign, Building2, Wrench, MessageSquare, AlertCircle, TrendingUp } from "lucide-react";
 import { Link } from "react-router-dom";
 
 export default function LandlordDashboard() {
+  // Revenue data for chart
+  const revenueData = [
+    { month: "Aug", collected: 16500, expected: 18500 },
+    { month: "Sep", collected: 18200, expected: 18500 },
+    { month: "Oct", collected: 18500, expected: 18500 },
+    { month: "Nov", collected: 18300, expected: 18500 },
+    { month: "Dec", collected: 18500, expected: 18500 },
+    { month: "Jan", collected: 16650, expected: 18500 },
+  ];
+
+  const revenueChartConfig = {
+    collected: {
+      label: "Collected",
+      color: "hsl(var(--chart-1))",
+    },
+    expected: {
+      label: "Expected",
+      color: "hsl(var(--chart-2))",
+    },
+  } satisfies ChartConfig;
+
+  // Maintenance trends
+  const maintenanceData = [
+    { month: "Aug", submitted: 8, resolved: 7 },
+    { month: "Sep", submitted: 6, resolved: 8 },
+    { month: "Oct", submitted: 5, resolved: 6 },
+    { month: "Nov", submitted: 7, resolved: 5 },
+    { month: "Dec", submitted: 4, resolved: 7 },
+    { month: "Jan", submitted: 5, resolved: 3 },
+  ];
+
+  const maintenanceChartConfig = {
+    submitted: {
+      label: "Submitted",
+      color: "hsl(var(--chart-3))",
+    },
+    resolved: {
+      label: "Resolved",
+      color: "hsl(var(--chart-4))",
+    },
+  } satisfies ChartConfig;
+
   const properties = [
     {
       id: 1,
@@ -55,11 +101,16 @@ export default function LandlordDashboard() {
   ];
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <Header userRole="landlord" userName="John Smith" unreadNotifications={5} />
-      <div className="flex flex-1">
-        <Sidebar userRole="landlord" />
-        <main className="flex-1 overflow-y-auto bg-background p-6 md:p-8">
+    <SidebarProvider>
+      <Sidebar userRole="landlord" />
+      <SidebarInset>
+        <Header userRole="landlord" userName="John Smith" unreadNotifications={5} />
+        <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
+          <div className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
+            <SidebarTrigger className="-ml-1" />
+            <Separator orientation="vertical" className="mr-2 h-4" />
+          </div>
+          <main className="flex-1 overflow-y-auto bg-background p-6 md:p-8">
           <div className="mx-auto max-w-7xl space-y-8">
             {/* Welcome Header */}
             <div>
@@ -77,6 +128,7 @@ export default function LandlordDashboard() {
                   value="$18,500"
                   icon={DollarSign}
                   description="Across all properties"
+                  trend={{ value: "+12% vs last month", isPositive: true }}
                 />
               </Link>
               <StatCard
@@ -85,6 +137,7 @@ export default function LandlordDashboard() {
                 icon={AlertCircle}
                 description="1 tenant"
                 className="border-error/20"
+                trend={{ value: "-25% vs last month", isPositive: true }}
               />
               <Link to="/landlord/maintenance">
                 <StatCard
@@ -92,6 +145,7 @@ export default function LandlordDashboard() {
                   value="5"
                   icon={Wrench}
                   description="2 high priority"
+                  trend={{ value: "-17% vs last month", isPositive: true }}
                 />
               </Link>
               <Link to="/landlord/messages">
@@ -102,6 +156,108 @@ export default function LandlordDashboard() {
                   description="From 4 tenants"
                 />
               </Link>
+            </div>
+
+            {/* Charts Section */}
+            <div className="grid gap-6 lg:grid-cols-2">
+              {/* Revenue Chart */}
+              <Card className="shadow-card">
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <CardTitle>Revenue Overview</CardTitle>
+                      <CardDescription>Collected vs expected payments</CardDescription>
+                    </div>
+                    <Link to="/landlord/payments">
+                      <Button variant="outline" size="sm">
+                        View Details
+                      </Button>
+                    </Link>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <ChartContainer config={revenueChartConfig} className="h-[250px] w-full">
+                    <BarChart
+                      accessibilityLayer
+                      data={revenueData}
+                      margin={{ top: 10, right: 10, left: 10, bottom: 0 }}
+                    >
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                      <XAxis
+                        dataKey="month"
+                        tickLine={false}
+                        axisLine={false}
+                        tickMargin={8}
+                      />
+                      <YAxis
+                        tickLine={false}
+                        axisLine={false}
+                        tickMargin={8}
+                        tickFormatter={(value) => `$${value / 1000}k`}
+                      />
+                      <ChartTooltip content={<ChartTooltipContent />} />
+                      <ChartLegend content={<ChartLegendContent />} />
+                      <Bar dataKey="collected" fill="var(--color-collected)" radius={4} />
+                      <Bar dataKey="expected" fill="var(--color-expected)" radius={4} />
+                    </BarChart>
+                  </ChartContainer>
+                </CardContent>
+              </Card>
+
+              {/* Maintenance Trends Chart */}
+              <Card className="shadow-card">
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <CardTitle>Maintenance Trends</CardTitle>
+                      <CardDescription>Submitted vs resolved requests</CardDescription>
+                    </div>
+                    <Link to="/landlord/maintenance">
+                      <Button variant="outline" size="sm">
+                        View All
+                      </Button>
+                    </Link>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <ChartContainer config={maintenanceChartConfig} className="h-[250px] w-full">
+                    <LineChart
+                      accessibilityLayer
+                      data={maintenanceData}
+                      margin={{ top: 10, right: 10, left: 10, bottom: 0 }}
+                    >
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                      <XAxis
+                        dataKey="month"
+                        tickLine={false}
+                        axisLine={false}
+                        tickMargin={8}
+                      />
+                      <YAxis
+                        tickLine={false}
+                        axisLine={false}
+                        tickMargin={8}
+                      />
+                      <ChartTooltip content={<ChartTooltipContent />} />
+                      <ChartLegend content={<ChartLegendContent />} />
+                      <Line
+                        type="monotone"
+                        dataKey="submitted"
+                        stroke="var(--color-submitted)"
+                        strokeWidth={2}
+                        dot={{ fill: "var(--color-submitted)" }}
+                      />
+                      <Line
+                        type="monotone"
+                        dataKey="resolved"
+                        stroke="var(--color-resolved)"
+                        strokeWidth={2}
+                        dot={{ fill: "var(--color-resolved)" }}
+                      />
+                    </LineChart>
+                  </ChartContainer>
+                </CardContent>
+              </Card>
             </div>
 
             <div className="grid gap-6 lg:grid-cols-2">
@@ -216,8 +372,9 @@ export default function LandlordDashboard() {
               </CardContent>
             </Card>
           </div>
-        </main>
-      </div>
-    </div>
+          </main>
+        </div>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }

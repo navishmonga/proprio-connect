@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Header } from "@/components/layout/Header";
 import { Sidebar } from "@/components/layout/Sidebar";
+import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
+import { Separator } from "@/components/ui/separator";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -44,11 +46,16 @@ export default function LandlordProperties() {
   ];
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <Header userRole="landlord" userName="John Smith" unreadNotifications={5} />
-      <div className="flex flex-1">
-        <Sidebar userRole="landlord" />
-        <main className="flex-1 overflow-y-auto bg-background p-6 md:p-8">
+    <SidebarProvider>
+      <Sidebar userRole="landlord" />
+      <SidebarInset>
+        <Header userRole="landlord" userName="John Smith" unreadNotifications={5} />
+        <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
+          <div className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
+            <SidebarTrigger className="-ml-1" />
+            <Separator orientation="vertical" className="mr-2 h-4" />
+          </div>
+          <main className="flex-1 overflow-y-auto bg-background p-6 md:p-8">
           <div className="mx-auto max-w-7xl space-y-8">
             <div className="flex items-center justify-between">
               <div>
@@ -194,14 +201,14 @@ export default function LandlordProperties() {
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="overflow-x-auto">
+                <div className="rounded-md border">
                   <Table>
                     <TableHeader>
-                      <TableRow>
+                      <TableRow className="bg-muted/50">
                         <TableHead>Unit</TableHead>
                         <TableHead>Bed/Bath</TableHead>
                         <TableHead>Sq Ft</TableHead>
-                        <TableHead>Rent</TableHead>
+                        <TableHead className="text-right">Rent</TableHead>
                         <TableHead>Tenant</TableHead>
                         <TableHead>Lease End</TableHead>
                         <TableHead className="text-right">Actions</TableHead>
@@ -209,20 +216,30 @@ export default function LandlordProperties() {
                     </TableHeader>
                     <TableBody>
                       {units.map((unit) => (
-                        <TableRow key={unit.unit}>
+                        <TableRow key={unit.unit} className="group">
                           <TableCell className="font-medium">{unit.unit}</TableCell>
-                          <TableCell>{unit.bedrooms}bd / {unit.bathrooms}ba</TableCell>
-                          <TableCell>{unit.sqft}</TableCell>
-                          <TableCell className="font-medium">{unit.rent}</TableCell>
                           <TableCell>
-                            <div className="flex items-center gap-2">
-                              <Users className="h-4 w-4 text-muted-foreground" />
-                              {unit.tenant}
+                            <div className="flex items-center gap-1">
+                              <span>{unit.bedrooms}bd</span>
+                              <span className="text-muted-foreground">/</span>
+                              <span>{unit.bathrooms}ba</span>
                             </div>
                           </TableCell>
-                          <TableCell>{unit.leaseEnd}</TableCell>
+                          <TableCell className="text-muted-foreground">{unit.sqft.toLocaleString()}</TableCell>
+                          <TableCell className="text-right font-semibold">{unit.rent}</TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-2">
+                              <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-xs font-semibold text-primary">
+                                {unit.tenant.split(' ').map(n => n[0]).join('')}
+                              </div>
+                              <span>{unit.tenant}</span>
+                            </div>
+                          </TableCell>
+                          <TableCell className="text-muted-foreground">{unit.leaseEnd}</TableCell>
                           <TableCell className="text-right">
-                            <Button variant="ghost" size="sm">Edit</Button>
+                            <Button variant="ghost" size="sm" className="opacity-0 group-hover:opacity-100 transition-opacity">
+                              Edit
+                            </Button>
                           </TableCell>
                         </TableRow>
                       ))}
@@ -232,8 +249,9 @@ export default function LandlordProperties() {
               </CardContent>
             </Card>
           </div>
-        </main>
-      </div>
-    </div>
+          </main>
+        </div>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }

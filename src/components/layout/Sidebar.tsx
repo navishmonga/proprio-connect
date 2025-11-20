@@ -1,8 +1,20 @@
-import { Home, MessageSquare, Wrench, DollarSign, Building2, Users, Settings } from "lucide-react";
-import { NavLink } from "@/components/NavLink";
-import { cn } from "@/lib/utils";
+import { Home, MessageSquare, Wrench, DollarSign, Building2, Settings } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
+import {
+  Sidebar as ShadcnSidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarFooter,
+  SidebarRail,
+} from "@/components/ui/sidebar";
 
-interface SidebarProps {
+interface AppSidebarProps {
   userRole: "landlord" | "tenant";
 }
 
@@ -21,44 +33,70 @@ const landlordNavItems = [
   { icon: DollarSign, label: "Payments", path: "/landlord/payments" },
 ];
 
-export function Sidebar({ userRole }: SidebarProps) {
+// Keep the old export for backward compatibility
+export function Sidebar({ userRole }: AppSidebarProps) {
+  return <AppSidebar userRole={userRole} />;
+}
+
+function AppSidebar({ userRole }: AppSidebarProps) {
+  const location = useLocation();
   const navItems = userRole === "tenant" ? tenantNavItems : landlordNavItems;
 
   return (
-    <aside className="hidden w-60 flex-col border-r border-border bg-surface md:flex">
-      <nav className="flex flex-1 flex-col gap-2 p-4" aria-label="Main navigation">
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          return (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              className={cn(
-                "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-                "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-              )}
-              activeClassName="bg-accent text-accent-foreground"
-            >
-              <Icon className="h-5 w-5" aria-hidden="true" />
-              <span>{item.label}</span>
-            </NavLink>
-          );
-        })}
-        
-        <div className="mt-auto pt-4">
-          <NavLink
-            to="/profile"
-            className={cn(
-              "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-              "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-            )}
-            activeClassName="bg-accent text-accent-foreground"
-          >
-            <Settings className="h-5 w-5" aria-hidden="true" />
-            <span>Settings</span>
-          </NavLink>
-        </div>
-      </nav>
-    </aside>
+    <ShadcnSidebar>
+      <SidebarHeader>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton size="lg" asChild>
+              <Link to={userRole === "tenant" ? "/tenant/dashboard" : "/landlord/dashboard"}>
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
+                  <span className="text-sm font-bold text-primary-foreground">PT</span>
+                </div>
+                <div className="flex flex-col gap-0.5 leading-none">
+                  <span className="font-semibold">PropTech</span>
+                  <span className="text-xs text-muted-foreground capitalize">{userRole}</span>
+                </div>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupLabel>Navigation</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = location.pathname === item.path;
+                return (
+                  <SidebarMenuItem key={item.path}>
+                    <SidebarMenuButton asChild isActive={isActive}>
+                      <Link to={item.path}>
+                        <Icon />
+                        <span>{item.label}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+      <SidebarFooter>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild isActive={location.pathname === "/profile"}>
+              <Link to="/profile">
+                <Settings />
+                <span>Settings</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
+      <SidebarRail />
+    </ShadcnSidebar>
   );
 }

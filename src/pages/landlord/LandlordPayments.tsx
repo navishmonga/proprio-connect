@@ -1,5 +1,7 @@
 import { Header } from "@/components/layout/Header";
 import { Sidebar } from "@/components/layout/Sidebar";
+import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
+import { Separator } from "@/components/ui/separator";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -69,11 +71,16 @@ export default function LandlordPayments() {
   ];
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <Header userRole="landlord" userName="John Smith" unreadNotifications={5} />
-      <div className="flex flex-1">
-        <Sidebar userRole="landlord" />
-        <main className="flex-1 overflow-y-auto bg-background p-6 md:p-8">
+    <SidebarProvider>
+      <Sidebar userRole="landlord" />
+      <SidebarInset>
+        <Header userRole="landlord" userName="John Smith" unreadNotifications={5} />
+        <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
+          <div className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
+            <SidebarTrigger className="-ml-1" />
+            <Separator orientation="vertical" className="mr-2 h-4" />
+          </div>
+          <main className="flex-1 overflow-y-auto bg-background p-6 md:p-8">
           <div className="mx-auto max-w-7xl space-y-8">
             <div className="flex items-center justify-between">
               <div>
@@ -167,14 +174,14 @@ export default function LandlordPayments() {
                 <CardDescription>Detailed transaction records across all properties</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="overflow-x-auto">
+                <div className="rounded-md border">
                   <Table>
                     <TableHeader>
-                      <TableRow>
+                      <TableRow className="bg-muted/50">
                         <TableHead>Date</TableHead>
                         <TableHead>Tenant</TableHead>
                         <TableHead>Property / Unit</TableHead>
-                        <TableHead>Amount</TableHead>
+                        <TableHead className="text-right">Amount</TableHead>
                         <TableHead>Method</TableHead>
                         <TableHead>Status</TableHead>
                         <TableHead className="text-right">Actions</TableHead>
@@ -182,32 +189,44 @@ export default function LandlordPayments() {
                     </TableHeader>
                     <TableBody>
                       {payments.map((payment) => (
-                        <TableRow key={payment.id}>
+                        <TableRow key={payment.id} className="group">
                           <TableCell className="font-medium">{payment.date}</TableCell>
-                          <TableCell>{payment.tenant}</TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-2">
+                              <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-xs font-semibold text-primary">
+                                {payment.tenant.split(' ').map(n => n[0]).join('')}
+                              </div>
+                              <span>{payment.tenant}</span>
+                            </div>
+                          </TableCell>
                           <TableCell>
                             <div>
                               <p className="font-medium">{payment.property}</p>
                               <p className="text-sm text-muted-foreground">Unit {payment.unit}</p>
                             </div>
                           </TableCell>
-                          <TableCell className="font-medium">{payment.amount}</TableCell>
-                          <TableCell className="text-muted-foreground">{payment.method}</TableCell>
+                          <TableCell className="text-right font-semibold">{payment.amount}</TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-2">
+                              <div className="h-2 w-2 rounded-full bg-muted-foreground/50" />
+                              <span className="text-muted-foreground">{payment.method}</span>
+                            </div>
+                          </TableCell>
                           <TableCell>
                             <StatusBadge status={payment.status} />
                           </TableCell>
                           <TableCell className="text-right">
                             {payment.status === "paid" ? (
-                              <Button variant="ghost" size="sm">
+                              <Button variant="ghost" size="sm" className="opacity-0 group-hover:opacity-100 transition-opacity">
                                 <Download className="h-4 w-4" />
                                 <span className="sr-only">Download receipt</span>
                               </Button>
                             ) : payment.status === "overdue" ? (
-                              <Button variant="outline" size="sm" className="text-error">
+                              <Button variant="outline" size="sm" className="text-error border-error/20 hover:bg-error/10">
                                 Send Reminder
                               </Button>
                             ) : (
-                              <Button variant="ghost" size="sm">
+                              <Button variant="ghost" size="sm" className="opacity-0 group-hover:opacity-100 transition-opacity">
                                 View
                               </Button>
                             )}
@@ -268,8 +287,9 @@ export default function LandlordPayments() {
               </Card>
             </div>
           </div>
-        </main>
-      </div>
-    </div>
+          </main>
+        </div>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }

@@ -1,13 +1,38 @@
+import { useState } from "react";
 import { Header } from "@/components/layout/Header";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { StatCard } from "@/components/ui/stat-card";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { DollarSign, MessageSquare, Wrench, Plus } from "lucide-react";
+import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
+import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ChartContainer, ChartConfig, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { DollarSign, MessageSquare, Wrench, Plus, TrendingUp } from "lucide-react";
 import { Link } from "react-router-dom";
 
 export default function TenantDashboard() {
+  const [isLoading] = useState(false); // In real app, this would come from API state
+
+  // Payment history data for chart
+  const paymentHistory = [
+    { month: "Aug", amount: 1850 },
+    { month: "Sep", amount: 1850 },
+    { month: "Oct", amount: 1850 },
+    { month: "Nov", amount: 1850 },
+    { month: "Dec", amount: 1850 },
+    { month: "Jan", amount: 1850 },
+  ];
+
+  const paymentChartConfig = {
+    amount: {
+      label: "Payment",
+      color: "hsl(var(--chart-1))",
+    },
+  } satisfies ChartConfig;
+
   const recentActivity = [
     {
       id: 1,
@@ -48,11 +73,16 @@ export default function TenantDashboard() {
   ];
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <Header userRole="tenant" userName="Sarah Johnson" unreadNotifications={3} />
-      <div className="flex flex-1">
-        <Sidebar userRole="tenant" />
-        <main className="flex-1 overflow-y-auto bg-background p-6 md:p-8">
+    <SidebarProvider>
+      <Sidebar userRole="tenant" />
+      <SidebarInset>
+        <Header userRole="tenant" userName="Sarah Johnson" unreadNotifications={3} />
+        <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
+          <div className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
+            <SidebarTrigger className="-ml-1" />
+            <Separator orientation="vertical" className="mr-2 h-4" />
+          </div>
+          <main className="flex-1 overflow-y-auto bg-background p-6 md:p-8">
           <div className="mx-auto max-w-7xl space-y-8">
             {/* Welcome Header */}
             <div>
@@ -64,31 +94,96 @@ export default function TenantDashboard() {
 
             {/* Stats Grid */}
             <div className="grid gap-6 md:grid-cols-3">
-              <Link to="/tenant/payments">
-                <StatCard
-                  title="Next Payment Due"
-                  value="$1,850"
-                  icon={DollarSign}
-                  description="Due February 1, 2025"
-                />
-              </Link>
-              <Link to="/tenant/maintenance">
-                <StatCard
-                  title="Active Maintenance"
-                  value="2"
-                  icon={Wrench}
-                  description="1 in progress, 1 submitted"
-                />
-              </Link>
-              <Link to="/tenant/messages">
-                <StatCard
-                  title="Unread Messages"
-                  value="3"
-                  icon={MessageSquare}
-                  description="From property manager"
-                />
-              </Link>
+              {isLoading ? (
+                <>
+                  <Skeleton className="h-32 w-full" />
+                  <Skeleton className="h-32 w-full" />
+                  <Skeleton className="h-32 w-full" />
+                </>
+              ) : (
+                <>
+                  <Link to="/tenant/payments">
+                    <StatCard
+                      title="Next Payment Due"
+                      value="$1,850"
+                      icon={DollarSign}
+                      description="Due February 1, 2025"
+                    />
+                  </Link>
+                  <Link to="/tenant/maintenance">
+                    <StatCard
+                      title="Active Maintenance"
+                      value="2"
+                      icon={Wrench}
+                      description="1 in progress, 1 submitted"
+                    />
+                  </Link>
+                  <Link to="/tenant/messages">
+                    <StatCard
+                      title="Unread Messages"
+                      value="3"
+                      icon={MessageSquare}
+                      description="From property manager"
+                    />
+                  </Link>
+                </>
+              )}
             </div>
+
+            {/* Payment History Chart */}
+            <Card className="shadow-card">
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle>Payment History</CardTitle>
+                    <CardDescription>Your rent payments over the last 6 months</CardDescription>
+                  </div>
+                  <Link to="/tenant/payments">
+                    <Button variant="outline" size="sm">
+                      View All
+                    </Button>
+                  </Link>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <ChartContainer config={paymentChartConfig} className="h-[200px] w-full">
+                  <AreaChart
+                    accessibilityLayer
+                    data={paymentHistory}
+                    margin={{ top: 10, right: 10, left: 10, bottom: 0 }}
+                  >
+                    <defs>
+                      <linearGradient id="fillAmount" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="var(--color-amount)" stopOpacity={0.8} />
+                        <stop offset="95%" stopColor="var(--color-amount)" stopOpacity={0.1} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                    <XAxis
+                      dataKey="month"
+                      tickLine={false}
+                      axisLine={false}
+                      tickMargin={8}
+                      tickFormatter={(value) => value}
+                    />
+                    <YAxis
+                      tickLine={false}
+                      axisLine={false}
+                      tickMargin={8}
+                      tickFormatter={(value) => `$${value}`}
+                    />
+                    <ChartTooltip content={<ChartTooltipContent />} />
+                    <Area
+                      type="monotone"
+                      dataKey="amount"
+                      stroke="var(--color-amount)"
+                      fill="url(#fillAmount)"
+                      fillOpacity={0.4}
+                    />
+                  </AreaChart>
+                </ChartContainer>
+              </CardContent>
+            </Card>
 
             <div className="grid gap-6 lg:grid-cols-2">
               {/* Recent Activity */}
@@ -191,8 +286,9 @@ export default function TenantDashboard() {
               </CardContent>
             </Card>
           </div>
-        </main>
-      </div>
-    </div>
+          </main>
+        </div>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }
