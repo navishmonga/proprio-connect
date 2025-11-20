@@ -62,11 +62,23 @@ All colors MUST be HSL.
     --sidebar-border: 220 13% 91%;
     --sidebar-ring: 215 82% 53%;
 
+    /* Modern gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(215 82% 53%) 0%, hsl(240 82% 60%) 100%);
+    --gradient-secondary: linear-gradient(135deg, hsl(28 75% 67%) 0%, hsl(354 70% 54%) 100%);
+    --gradient-subtle: linear-gradient(180deg, hsl(215 20% 97%) 0%, hsl(0 0% 100%) 100%);
+    
+    /* Glass morphism */
+    --glass-bg: rgba(255, 255, 255, 0.7);
+    --glass-border: rgba(255, 255, 255, 0.18);
+    
     /* Shadows */
     --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
     --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.08);
     --shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.10);
     --shadow-xl: 0 8px 24px rgba(0, 0, 0, 0.14);
+    --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    --shadow-glow: 0 0 40px hsla(215, 82%, 53%, 0.3);
+    --shadow-colored: 0 10px 40px -10px hsla(215, 82%, 53%, 0.4);
   }
 
   .dark {
@@ -115,6 +127,18 @@ All colors MUST be HSL.
     --sidebar-accent-foreground: 0 0% 98%;
     --sidebar-border: 217 33% 15%;
     --sidebar-ring: 215 82% 53%;
+
+    /* Dark mode gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(215 82% 53%) 0%, hsl(240 82% 60%) 100%);
+    --gradient-secondary: linear-gradient(135deg, hsl(28 75% 67%) 0%, hsl(354 70% 54%) 100%);
+    --gradient-subtle: linear-gradient(180deg, hsl(217 19% 12%) 0%, hsl(217 91% 8%) 100%);
+    
+    /* Glass morphism dark */
+    --glass-bg: rgba(13, 17, 23, 0.7);
+    --glass-border: rgba(255, 255, 255, 0.1);
+    
+    --shadow-glow: 0 0 40px hsla(215, 82%, 53%, 0.5);
+    --shadow-colored: 0 10px 40px -10px hsla(215, 82%, 53%, 0.6);
   }
 }
 
@@ -161,4 +185,128 @@ All colors MUST be HSL.
   .shadow-modal {
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
   }
+
+  /* Modern utility classes */
+  .glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--glass-border);
+  }
+
+  .gradient-primary {
+    background: var(--gradient-primary);
+  }
+
+  .gradient-secondary {
+    background: var(--gradient-secondary);
+  }
+
+  .shadow-glow {
+    box-shadow: var(--shadow-glow);
+  }
+
+  .shadow-colored {
+    box-shadow: var(--shadow-colored);
+  }
+
+  /* Animation utilities */
+  @keyframes fade-in-up {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes slide-in-left {
+    from {
+      opacity: 0;
+      transform: translateX(-20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes slide-in-right {
+    from {
+      opacity: 0;
+      transform: translateX(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes scale-in {
+    from {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes float {
+    0%, 100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+
+  .animate-fade-in-up {
+    animation: fade-in-up 0.6s ease-out;
+  }
+
+  .animate-fade-in {
+    animation: fade-in 0.6s ease-out;
+  }
+
+  .animate-slide-in-left {
+    animation: slide-in-left 0.6s ease-out;
+  }
+
+  .animate-slide-in-right {
+    animation: slide-in-right 0.6s ease-out;
+  }
+
+  .animate-scale-in {
+    animation: scale-in 0.4s ease-out;
+  }
+
+  .animate-float {
+    animation: float 3s ease-in-out infinite;
+  }
+
+  /* Stagger children animations */
+  .stagger-container > * {
+    animation: fade-in-up 0.6s ease-out;
+    animation-fill-mode: both;
+  }
+
+  .stagger-container > *:nth-child(1) { animation-delay: 0.1s; }
+  .stagger-container > *:nth-child(2) { animation-delay: 0.2s; }
+  .stagger-container > *:nth-child(3) { animation-delay: 0.3s; }
+  .stagger-container > *:nth-child(4) { animation-delay: 0.4s; }
+  .stagger-container > *:nth-child(5) { animation-delay: 0.5s; }
+  .stagger-container > *:nth-child(6) { animation-delay: 0.6s; }
 }

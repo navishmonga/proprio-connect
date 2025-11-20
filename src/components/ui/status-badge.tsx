@@ -49,8 +49,16 @@ export function StatusBadge({ status, className }: StatusBadgeProps) {
   return (
     <Badge 
       variant="outline" 
-      className={cn(config.className, className)}
+      className={cn(
+        config.className, 
+        "transition-all duration-200 hover:scale-105 backdrop-blur-sm",
+        className
+      )}
     >
+      <span className="relative flex h-2 w-2 mr-1.5">
+        <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style={{ backgroundColor: 'currentColor' }}></span>
+        <span className="relative inline-flex rounded-full h-2 w-2" style={{ backgroundColor: 'currentColor' }}></span>
+      </span>
       {config.label}
     </Badge>
   );

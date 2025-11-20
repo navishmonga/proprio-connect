@@ -78,24 +78,54 @@ export default function Landing() {
 
       <main className="flex-1">
         {/* Hero Section */}
-        <section className="relative overflow-hidden border-b border-border bg-gradient-to-b from-surface to-background py-20 md:py-32">
-          <div className="container px-4 md:px-6">
+        <section className="relative overflow-hidden border-b border-border py-20 md:py-32">
+          {/* Animated background gradient */}
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-background to-accent/5" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,hsl(var(--primary)/0.1),transparent_50%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,hsl(var(--accent)/0.1),transparent_50%)]" />
+          
+          <div className="container relative px-4 md:px-6">
             <div className="mx-auto max-w-3xl text-center">
-              <h1 className="mb-6 text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl">
-                Simplify Landlord-Tenant Communication
+              <div className="animate-fade-in-up">
+                <div className="mb-4 inline-block rounded-full bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary backdrop-blur-sm">
+                  🚀 Modern Property Management
+                </div>
+              </div>
+              
+              <h1 className="mb-6 animate-fade-in-up text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl [animation-delay:0.1s] [animation-fill-mode:both]">
+                Simplify <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">Landlord-Tenant</span> Communication
               </h1>
-              <p className="mb-8 text-lg text-muted-foreground md:text-xl">
+              
+              <p className="mb-8 animate-fade-in-up text-lg text-muted-foreground md:text-xl [animation-delay:0.2s] [animation-fill-mode:both]">
                 Real-time chat, maintenance requests, and payment visibility — all in one streamlined platform designed for modern property management.
               </p>
-              <div className="flex flex-col gap-4 sm:flex-row sm:justify-center">
+              
+              <div className="flex flex-col gap-4 sm:flex-row sm:justify-center animate-fade-in-up [animation-delay:0.3s] [animation-fill-mode:both]">
                 <Link to="/auth">
-                  <Button size="lg" className="w-full sm:w-auto">
-                    Sign Up Free
+                  <Button size="lg" className="group relative w-full overflow-hidden sm:w-auto shadow-colored hover:shadow-glow transition-all duration-300">
+                    <span className="relative z-10">Sign Up Free</span>
+                    <div className="absolute inset-0 bg-gradient-to-r from-primary to-primary-hover opacity-0 group-hover:opacity-100 transition-opacity" />
                   </Button>
                 </Link>
-                <Button size="lg" variant="outline" className="w-full sm:w-auto">
+                <Button size="lg" variant="outline" className="w-full sm:w-auto border-primary/20 hover:bg-primary/5 hover:border-primary/40 transition-all duration-300">
                   Request Demo
                 </Button>
+              </div>
+              
+              {/* Floating elements */}
+              <div className="mt-16 grid grid-cols-3 gap-8 text-center animate-fade-in [animation-delay:0.4s] [animation-fill-mode:both]">
+                <div className="glass rounded-lg p-4 backdrop-blur-sm">
+                  <div className="text-2xl font-bold text-primary">500+</div>
+                  <div className="text-sm text-muted-foreground">Properties</div>
+                </div>
+                <div className="glass rounded-lg p-4 backdrop-blur-sm">
+                  <div className="text-2xl font-bold text-primary">98%</div>
+                  <div className="text-sm text-muted-foreground">Satisfaction</div>
+                </div>
+                <div className="glass rounded-lg p-4 backdrop-blur-sm">
+                  <div className="text-2xl font-bold text-primary">24/7</div>
+                  <div className="text-sm text-muted-foreground">Support</div>
+                </div>
               </div>
             </div>
           </div>
@@ -106,22 +136,26 @@ export default function Landing() {
           <div className="container px-4 md:px-6">
             <div className="mb-12 text-center">
               <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
-                Everything You Need in One Place
+                Everything You Need in <span className="text-primary">One Place</span>
               </h2>
               <p className="mx-auto max-w-2xl text-lg text-muted-foreground">
                 Purpose-built features to streamline property management and enhance tenant satisfaction
               </p>
             </div>
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="stagger-container grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {features.map((feature) => {
                 const Icon = feature.icon;
                 return (
-                  <Card key={feature.title} className="shadow-card transition-all hover:shadow-elevated">
-                    <CardContent className="p-6">
-                      <div className="mb-4 inline-flex rounded-lg bg-primary/10 p-3">
-                        <Icon className="h-6 w-6 text-primary" aria-hidden="true" />
+                  <Card 
+                    key={feature.title} 
+                    className="group relative overflow-hidden border-border/50 bg-card/50 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-colored hover:border-primary/30"
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                    <CardContent className="relative p-6">
+                      <div className="mb-4 inline-flex rounded-lg bg-primary/10 p-3 group-hover:bg-primary/20 transition-colors duration-300 group-hover:shadow-glow">
+                        <Icon className="h-6 w-6 text-primary group-hover:scale-110 transition-transform duration-300" aria-hidden="true" />
                       </div>
-                      <h3 className="mb-2 text-xl font-semibold">{feature.title}</h3>
+                      <h3 className="mb-2 text-xl font-semibold group-hover:text-primary transition-colors duration-300">{feature.title}</h3>
                       <p className="text-muted-foreground">{feature.description}</p>
                     </CardContent>
                   </Card>
@@ -132,20 +166,31 @@ export default function Landing() {
         </section>
 
         {/* How It Works */}
-        <section className="border-y border-border bg-surface py-20 md:py-24">
-          <div className="container px-4 md:px-6">
+        <section className="relative border-y border-border bg-surface py-20 md:py-24 overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-b from-background/50 to-surface" />
+          
+          <div className="container relative px-4 md:px-6">
             <div className="mb-12 text-center">
               <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
-                Get Started in Three Simple Steps
+                Get Started in <span className="text-primary">Three Simple Steps</span>
               </h2>
             </div>
             <div className="grid gap-8 md:grid-cols-3">
-              {steps.map((step) => (
-                <div key={step.number} className="text-center">
-                  <div className="mb-4 inline-flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-2xl font-bold text-primary">
+              {steps.map((step, index) => (
+                <div 
+                  key={step.number} 
+                  className="group relative text-center animate-fade-in-up"
+                  style={{ animationDelay: `${index * 0.2}s`, animationFillMode: 'both' }}
+                >
+                  {/* Connecting line for desktop */}
+                  {index < steps.length - 1 && (
+                    <div className="hidden md:block absolute top-8 left-[calc(50%+2rem)] w-[calc(100%-4rem)] h-0.5 bg-gradient-to-r from-primary/50 to-transparent" />
+                  )}
+                  
+                  <div className="relative mb-4 inline-flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-primary to-accent text-2xl font-bold text-primary-foreground shadow-colored group-hover:shadow-glow transition-all duration-300 group-hover:scale-110">
                     {step.number}
                   </div>
-                  <h3 className="mb-2 text-xl font-semibold">{step.title}</h3>
+                  <h3 className="mb-2 text-xl font-semibold group-hover:text-primary transition-colors">{step.title}</h3>
                   <p className="text-muted-foreground">{step.description}</p>
                 </div>
               ))}
@@ -154,17 +199,23 @@ export default function Landing() {
         </section>
 
         {/* CTA Section */}
-        <section className="py-20 md:py-24">
-          <div className="container px-4 md:px-6">
-            <div className="mx-auto max-w-3xl text-center">
+        <section className="relative py-20 md:py-24 overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-background to-accent/10" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,hsl(var(--primary)/0.15),transparent_70%)]" />
+          
+          <div className="container relative px-4 md:px-6">
+            <div className="glass mx-auto max-w-3xl rounded-2xl border border-border/50 p-12 text-center backdrop-blur-sm">
               <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
-                Ready to Transform Your Property Management?
+                Ready to Transform Your <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">Property Management</span>?
               </h2>
               <p className="mb-8 text-lg text-muted-foreground">
                 Join landlords and tenants who are already experiencing seamless communication and efficient maintenance management.
               </p>
               <Link to="/auth">
-                <Button size="lg">Get Started Now</Button>
+                <Button size="lg" className="group relative overflow-hidden shadow-colored hover:shadow-glow transition-all duration-300">
+                  <span className="relative z-10">Get Started Now</span>
+                  <div className="absolute inset-0 bg-gradient-to-r from-primary to-accent opacity-0 group-hover:opacity-100 transition-opacity" />
+                </Button>
               </Link>
             </div>
           </div>
