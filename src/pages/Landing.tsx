@@ -1,9 +1,12 @@
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
-import { AnimatedGradient, FloatingParticles, GridPattern, AnimatedOrbs, AnimatedBeams, ShimmerEffect } from "@/components/ui/animated-background";
+import { AnimatedGradient, FloatingParticles, GridPattern, AnimatedOrbs, AnimatedBeams } from "@/components/ui/animated-background";
+import { BackgroundRippleEffect } from "@/components/ui/background-ripple-effect";
+import { BentoGrid, BentoGridItem } from "@/components/ui/bento-grid";
+import { Timeline } from "@/components/ui/timeline";
 import { FadeInText } from "@/components/ui/text-animations";
-import { MessageSquare, Wrench, DollarSign, Shield, Bell, TrendingUp, Star } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
+import { MessageSquare, Wrench, DollarSign, Shield, Bell, TrendingUp, UserCheck, Building2, Home, Key, FileText, CheckCircle2, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 
 export default function Landing() {
@@ -12,31 +15,55 @@ export default function Landing() {
       icon: MessageSquare,
       title: "Real-Time Chat",
       description: "Instant communication between landlords and tenants with message history and notifications.",
+      gradient: "from-blue-500/20 to-cyan-500/10",
+      header: (
+        <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-transparent to-transparent rounded-t-xl" />
+      ),
     },
     {
       icon: Wrench,
       title: "Maintenance Tracking",
       description: "Submit, track, and resolve maintenance requests efficiently with photo uploads and status updates.",
+      gradient: "from-orange-500/20 to-red-500/10",
+      header: (
+        <div className="absolute inset-0 bg-gradient-to-br from-orange-500/10 via-transparent to-transparent rounded-t-xl" />
+      ),
     },
     {
       icon: DollarSign,
       title: "Payment Management",
       description: "Transparent payment tracking with history, due dates, and automated reminders.",
+      gradient: "from-green-500/20 to-emerald-500/10",
+      header: (
+        <div className="absolute inset-0 bg-gradient-to-br from-green-500/10 via-transparent to-transparent rounded-t-xl" />
+      ),
     },
     {
       icon: Shield,
       title: "Secure & Reliable",
       description: "Enterprise-grade security with role-based access control and data encryption.",
+      gradient: "from-purple-500/20 to-indigo-500/10",
+      header: (
+        <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-transparent to-transparent rounded-t-xl" />
+      ),
     },
     {
       icon: Bell,
       title: "Smart Notifications",
       description: "Stay informed with real-time alerts for messages, maintenance, and payment updates.",
+      gradient: "from-yellow-500/20 to-amber-500/10",
+      header: (
+        <div className="absolute inset-0 bg-gradient-to-br from-yellow-500/10 via-transparent to-transparent rounded-t-xl" />
+      ),
     },
     {
       icon: TrendingUp,
       title: "Property Analytics",
       description: "Comprehensive dashboard with insights into maintenance, payments, and tenant satisfaction.",
+      gradient: "from-pink-500/20 to-rose-500/10",
+      header: (
+        <div className="absolute inset-0 bg-gradient-to-br from-pink-500/10 via-transparent to-transparent rounded-t-xl" />
+      ),
     },
   ];
 
@@ -89,6 +116,7 @@ export default function Landing() {
           <AnimatedBeams />
           <AnimatedGradient />
           <FloatingParticles />
+          <BackgroundRippleEffect className="z-[1]" />
           
           {/* Additional gradient overlays */}
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,hsl(var(--primary)/0.1),transparent_50%)]" />
@@ -131,27 +159,56 @@ export default function Landing() {
               {/* Floating elements */}
               <FadeInText delay={0.4}>
                 <div className="mt-16 grid grid-cols-3 gap-8 text-center">
-                <div className="glass rounded-lg p-4 backdrop-blur-sm">
+                <div className="glass rounded-lg p-4 backdrop-blur-sm border border-primary/20">
                   <div className="text-2xl font-bold text-primary">500+</div>
                   <div className="text-sm text-muted-foreground">Properties</div>
                 </div>
-                <div className="glass rounded-lg p-4 backdrop-blur-sm">
+                <div className="glass rounded-lg p-4 backdrop-blur-sm border border-primary/20">
                   <div className="text-2xl font-bold text-primary">98%</div>
                   <div className="text-sm text-muted-foreground">Satisfaction</div>
                 </div>
-                <div className="glass rounded-lg p-4 backdrop-blur-sm">
+                <div className="glass rounded-lg p-4 backdrop-blur-sm border border-primary/20">
                   <div className="text-2xl font-bold text-primary">24/7</div>
                   <div className="text-sm text-muted-foreground">Support</div>
                 </div>
                 </div>
               </FadeInText>
             </div>
+            
+            {/* Dashboard Preview */}
+            <FadeInText delay={0.5}>
+              <div className="mt-20 mx-auto max-w-5xl">
+                <div className="relative rounded-2xl border border-border/50 bg-card/50 backdrop-blur-xl p-8 shadow-2xl overflow-hidden">
+                  <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5" />
+                  <div className="relative">
+                    {/* Mock Dashboard UI */}
+                    <div className="grid grid-cols-3 gap-4 mb-4">
+                      <div className="h-20 rounded-lg bg-gradient-to-br from-primary/20 to-primary/5 border border-primary/20 flex items-center justify-center">
+                        <Building2 className="h-8 w-8 text-primary" />
+                      </div>
+                      <div className="h-20 rounded-lg bg-gradient-to-br from-accent/20 to-accent/5 border border-accent/20 flex items-center justify-center">
+                        <DollarSign className="h-8 w-8 text-accent" />
+                      </div>
+                      <div className="h-20 rounded-lg bg-gradient-to-br from-primary/20 to-primary/5 border border-primary/20 flex items-center justify-center">
+                        <MessageSquare className="h-8 w-8 text-primary" />
+                      </div>
+                    </div>
+                    <div className="h-32 rounded-lg bg-muted/30 border border-border/50 flex items-center justify-center">
+                      <div className="text-center">
+                        <Sparkles className="h-6 w-6 text-primary mx-auto mb-2" />
+                        <p className="text-sm text-muted-foreground">Interactive Dashboard Preview</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </FadeInText>
           </div>
         </section>
 
-        {/* Features Grid */}
-        <section className="relative py-20 md:py-24 overflow-hidden">
-          <GridPattern className="opacity-20" />
+        {/* Features Bento Grid */}
+        <section className="relative py-20 md:py-24 overflow-hidden bg-muted/20">
+          <GridPattern className="opacity-10" />
           <div className="container relative z-10 px-4 md:px-6">
             <div className="mb-12 text-center">
               <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
@@ -161,34 +218,31 @@ export default function Landing() {
                 Purpose-built features to streamline property management and enhance tenant satisfaction
               </p>
             </div>
-            <div className="stagger-container grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {features.map((feature) => {
+            <BentoGrid className="gap-6">
+              {features.map((feature, index) => {
                 const Icon = feature.icon;
                 return (
-                  <Card 
-                    key={feature.title} 
-                    className="group relative overflow-hidden border-border/50 bg-card/50 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-colored hover:border-primary/30"
-                  >
-                    <ShimmerEffect />
-                    <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                    <CardContent className="relative p-6">
-                      <div className="mb-4 inline-flex rounded-lg bg-primary/10 p-3 group-hover:bg-primary/20 transition-colors duration-300 group-hover:shadow-glow">
-                        <Icon className="h-6 w-6 text-primary group-hover:scale-110 transition-transform duration-300" aria-hidden="true" />
-                      </div>
-                      <h3 className="mb-2 text-xl font-semibold group-hover:text-primary transition-colors duration-300">{feature.title}</h3>
-                      <p className="text-muted-foreground">{feature.description}</p>
-                    </CardContent>
-                  </Card>
+                  <BentoGridItem
+                    key={feature.title}
+                    title={feature.title}
+                    description={feature.description}
+                    icon={<Icon className="h-6 w-6 text-primary" />}
+                    header={feature.header}
+                    className={cn(
+                      index === 0 || index === 4 ? "md:col-span-2" : "",
+                      "bg-card/80 backdrop-blur-sm relative overflow-hidden"
+                    )}
+                  />
                 );
               })}
-            </div>
+            </BentoGrid>
           </div>
         </section>
 
-        {/* How It Works */}
-        <section className="relative border-y border-border bg-surface py-20 md:py-24 overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-b from-background/50 to-surface" />
-          <GridPattern className="opacity-30" />
+        {/* How It Works Timeline */}
+        <section className="relative border-y border-border bg-background py-20 md:py-24 overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-b from-background/50 to-surface/30" />
+          <GridPattern className="opacity-20" />
           
           <div className="container relative z-10 px-4 md:px-6">
             <div className="mb-12 text-center">
@@ -196,83 +250,84 @@ export default function Landing() {
                 Get Started in <span className="text-primary">Three Simple Steps</span>
               </h2>
             </div>
-            <div className="grid gap-8 md:grid-cols-3">
-              {steps.map((step, index) => (
-                <div 
-                  key={step.number} 
-                  className="group relative text-center animate-fade-in-up"
-                  style={{ animationDelay: `${index * 0.2}s`, animationFillMode: 'both' }}
-                >
-                  {/* Connecting line for desktop */}
-                  {index < steps.length - 1 && (
-                    <div className="hidden md:block absolute top-8 left-[calc(50%+2rem)] w-[calc(100%-4rem)] h-0.5 bg-gradient-to-r from-primary/50 to-transparent" />
-                  )}
-                  
-                  <div className="relative mb-4 inline-flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-primary to-accent text-2xl font-bold text-primary-foreground shadow-colored group-hover:shadow-glow transition-all duration-300 group-hover:scale-110">
-                    {step.number}
-                  </div>
-                  <h3 className="mb-2 text-xl font-semibold group-hover:text-primary transition-colors">{step.title}</h3>
-                  <p className="text-muted-foreground">{step.description}</p>
-                </div>
-              ))}
-            </div>
+            <Timeline
+              data={steps.map((step) => ({
+                title: step.title,
+                content: (
+                  <Card className="bg-card/50 backdrop-blur-sm border-border hover:border-primary/30 transition-all duration-300 hover:shadow-lg">
+                    <CardContent className="p-6">
+                      <p className="text-muted-foreground text-base leading-relaxed">{step.description}</p>
+                    </CardContent>
+                  </Card>
+                ),
+              }))}
+            />
           </div>
         </section>
 
-        {/* Testimonials Section */}
-        <section className="py-20 md:py-24 bg-muted/30">
-          <div className="container px-4 md:px-6">
+        {/* Testimonials Section - Using shadcn Carousel */}
+        <section className="relative py-20 md:py-24 bg-muted/20 overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5" />
+          <div className="container relative z-10 px-4 md:px-6">
             <div className="mb-12 text-center">
-              <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
-                What Our <span className="text-primary">Users Say</span>
-              </h2>
+              <div className="inline-flex items-center gap-2 mb-4">
+                <Sparkles className="h-5 w-5 text-primary" />
+                <h2 className="text-3xl font-bold tracking-tight md:text-4xl">
+                  What Our <span className="text-primary">Users Say</span>
+                </h2>
+                <Sparkles className="h-5 w-5 text-primary" />
+              </div>
               <p className="mx-auto max-w-2xl text-lg text-muted-foreground">
                 Don't just take our word for it - hear from landlords and tenants who love PropTech
               </p>
             </div>
-            <Carousel className="w-full max-w-5xl mx-auto">
-              <CarouselContent>
+            <div className="w-full max-w-5xl mx-auto">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {[
                   {
                     name: "Sarah Johnson",
                     role: "Tenant",
                     content: "PropTech has made communication with my landlord so much easier. I can submit maintenance requests and track them in real-time!",
-                    rating: 5,
+                    icon: <Home className="h-5 w-5 text-primary" />,
                   },
                   {
                     name: "Michael Chen",
                     role: "Property Manager",
                     content: "Managing multiple properties has never been this streamlined. The dashboard gives me all the insights I need at a glance.",
-                    rating: 5,
+                    icon: <Building2 className="h-5 w-5 text-primary" />,
                   },
                   {
                     name: "Emily Rodriguez",
                     role: "Tenant",
                     content: "The payment tracking feature is a game-changer. I always know when my rent is due and can see my payment history easily.",
-                    rating: 5,
+                    icon: <Key className="h-5 w-5 text-primary" />,
                   },
                 ].map((testimonial, index) => (
-                  <CarouselItem key={index} className="md:basis-1/2 lg:basis-1/3">
-                    <Card className="h-full">
-                      <CardContent className="p-6">
-                        <div className="flex gap-1 mb-4">
-                          {Array.from({ length: testimonial.rating }).map((_, i) => (
-                            <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                          ))}
+                  <Card key={index} className="h-full relative overflow-hidden group hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
+                    <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                    <CardContent className="p-6 relative">
+                      <div className="mb-4 flex items-start gap-3">
+                        <div className="rounded-full bg-primary/10 p-2">
+                          {testimonial.icon}
                         </div>
-                        <p className="text-muted-foreground mb-4 italic">"{testimonial.content}"</p>
-                        <div>
-                          <p className="font-semibold">{testimonial.name}</p>
-                          <p className="text-sm text-muted-foreground">{testimonial.role}</p>
+                        <div className="flex-1">
+                          <div className="flex gap-1 mb-2">
+                            {Array.from({ length: 5 }).map((_, i) => (
+                              <CheckCircle2 key={i} className="h-4 w-4 text-yellow-400 fill-yellow-400" />
+                            ))}
+                          </div>
+                          <p className="text-muted-foreground italic leading-relaxed">"{testimonial.content}"</p>
                         </div>
-                      </CardContent>
-                    </Card>
-                  </CarouselItem>
+                      </div>
+                      <div className="pt-4 border-t border-border">
+                        <p className="font-semibold text-foreground">{testimonial.name}</p>
+                        <p className="text-sm text-muted-foreground">{testimonial.role}</p>
+                      </div>
+                    </CardContent>
+                  </Card>
                 ))}
-              </CarouselContent>
-              <CarouselPrevious />
-              <CarouselNext />
-            </Carousel>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -284,19 +339,35 @@ export default function Landing() {
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,hsl(var(--primary)/0.15),transparent_70%)]" />
           
           <div className="container relative z-10 px-4 md:px-6">
-            <div className="glass mx-auto max-w-3xl rounded-2xl border border-border/50 p-12 text-center backdrop-blur-sm">
-              <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
-                Ready to Transform Your <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">Property Management</span>?
-              </h2>
-              <p className="mb-8 text-lg text-muted-foreground">
-                Join landlords and tenants who are already experiencing seamless communication and efficient maintenance management.
-              </p>
-              <Link to="/auth">
-                <Button size="lg" className="group relative overflow-hidden shadow-colored hover:shadow-glow transition-all duration-300">
-                  <span className="relative z-10">Get Started Now</span>
-                  <div className="absolute inset-0 bg-gradient-to-r from-primary to-accent opacity-0 group-hover:opacity-100 transition-opacity" />
-                </Button>
-              </Link>
+            <div className="glass mx-auto max-w-3xl rounded-2xl border border-border/50 p-12 text-center backdrop-blur-sm relative overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5" />
+              <div className="relative">
+                <div className="inline-flex items-center gap-2 mb-4">
+                  <Sparkles className="h-6 w-6 text-primary animate-pulse" />
+                  <h2 className="text-3xl font-bold tracking-tight md:text-4xl">
+                    Ready to Transform Your <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">Property Management</span>?
+                  </h2>
+                  <Sparkles className="h-6 w-6 text-primary animate-pulse" />
+                </div>
+                <p className="mb-8 text-lg text-muted-foreground">
+                  Join landlords and tenants who are already experiencing seamless communication and efficient maintenance management.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                  <Link to="/auth">
+                    <Button size="lg" className="group relative overflow-hidden shadow-colored hover:shadow-glow transition-all duration-300">
+                      <span className="relative z-10 flex items-center gap-2">
+                        Get Started Now
+                        <CheckCircle2 className="h-5 w-5" />
+                      </span>
+                      <div className="absolute inset-0 bg-gradient-to-r from-primary to-accent opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </Button>
+                  </Link>
+                  <Button size="lg" variant="outline" className="border-primary/20 hover:bg-primary/5 hover:border-primary/40 transition-all duration-300">
+                    <FileText className="h-5 w-5 mr-2" />
+                    View Demo
+                  </Button>
+                </div>
+              </div>
             </div>
           </div>
         </section>
