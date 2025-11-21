@@ -5,11 +5,22 @@ import { BentoGrid, BentoGridItem } from "@/components/ui/bento-grid";
 import { Timeline } from "@/components/ui/timeline";
 import { FadeInText } from "@/components/ui/text-animations";
 import { Card, CardContent } from "@/components/ui/card";
+import { AnimatedCounter } from "@/components/ui/animated-numbers";
+import { AnimatedTestimonials } from "@/components/ui/animated-testimonials";
+import { CardSpotlight } from "@/components/ui/card-spotlight";
 import { cn } from "@/lib/utils";
-import { MessageSquare, Wrench, DollarSign, Shield, Bell, TrendingUp, UserCheck, Building2, Home, Key, FileText, CheckCircle2, Sparkles } from "lucide-react";
+import { MessageSquare, Wrench, DollarSign, Shield, Bell, TrendingUp, UserCheck, Building2, Home, Key, FileText, CheckCircle2, Sparkles, Moon, Sun, Monitor } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useTheme } from "@/components/ThemeProvider";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export default function Landing() {
+  const { theme, setTheme } = useTheme();
   const features = [
     {
       icon: MessageSquare,
@@ -96,6 +107,30 @@ export default function Landing() {
             <span className="text-lg font-semibold">PropTech</span>
           </Link>
           <nav className="flex items-center gap-4">
+            {/* Theme Toggle */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" aria-label="Toggle theme">
+                  {theme === "light" && <Sun className="h-5 w-5" />}
+                  {theme === "dark" && <Moon className="h-5 w-5" />}
+                  {theme === "system" && <Monitor className="h-5 w-5" />}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => setTheme("light")}>
+                  <Sun className="mr-2 h-4 w-4" />
+                  Light
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setTheme("dark")}>
+                  <Moon className="mr-2 h-4 w-4" />
+                  Dark
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setTheme("system")}>
+                  <Monitor className="mr-2 h-4 w-4" />
+                  System
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             <Link to="/auth">
               <Button variant="ghost">Log in</Button>
             </Link>
@@ -159,18 +194,22 @@ export default function Landing() {
               {/* Floating elements */}
               <FadeInText delay={0.4}>
                 <div className="mt-16 grid grid-cols-3 gap-8 text-center">
-                <div className="glass rounded-lg p-4 backdrop-blur-sm border border-primary/20">
-                  <div className="text-2xl font-bold text-primary">500+</div>
+                <CardSpotlight className="p-4">
+                  <div className="text-2xl font-bold text-primary">
+                    <AnimatedCounter end={500} suffix="+" duration={2} />
+                  </div>
                   <div className="text-sm text-muted-foreground">Properties</div>
-                </div>
-                <div className="glass rounded-lg p-4 backdrop-blur-sm border border-primary/20">
-                  <div className="text-2xl font-bold text-primary">98%</div>
+                </CardSpotlight>
+                <CardSpotlight className="p-4">
+                  <div className="text-2xl font-bold text-primary">
+                    <AnimatedCounter end={98} suffix="%" duration={2} />
+                  </div>
                   <div className="text-sm text-muted-foreground">Satisfaction</div>
-                </div>
-                <div className="glass rounded-lg p-4 backdrop-blur-sm border border-primary/20">
+                </CardSpotlight>
+                <CardSpotlight className="p-4">
                   <div className="text-2xl font-bold text-primary">24/7</div>
                   <div className="text-sm text-muted-foreground">Support</div>
-                </div>
+                </CardSpotlight>
                 </div>
               </FadeInText>
             </div>
@@ -222,17 +261,21 @@ export default function Landing() {
               {features.map((feature, index) => {
                 const Icon = feature.icon;
                 return (
-                  <BentoGridItem
+                  <CardSpotlight
                     key={feature.title}
-                    title={feature.title}
-                    description={feature.description}
-                    icon={<Icon className="h-6 w-6 text-primary" />}
-                    header={feature.header}
                     className={cn(
                       index === 0 || index === 4 ? "md:col-span-2" : "",
-                      "bg-card/80 backdrop-blur-sm relative overflow-hidden"
+                      "h-full"
                     )}
-                  />
+                  >
+                    <BentoGridItem
+                      title={feature.title}
+                      description={feature.description}
+                      icon={<Icon className="h-6 w-6 text-primary" />}
+                      header={feature.header}
+                      className="bg-transparent border-0 p-6 h-full"
+                    />
+                  </CardSpotlight>
                 );
               })}
             </BentoGrid>
@@ -265,7 +308,7 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* Testimonials Section - Using shadcn Carousel */}
+        {/* Testimonials Section - Animated Testimonials */}
         <section className="relative py-20 md:py-24 bg-muted/20 overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5" />
           <div className="container relative z-10 px-4 md:px-6">
@@ -281,53 +324,46 @@ export default function Landing() {
                 Don't just take our word for it - hear from landlords and tenants who love PropTech
               </p>
             </div>
-            <div className="w-full max-w-5xl mx-auto">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {[
-                  {
-                    name: "Sarah Johnson",
-                    role: "Tenant",
-                    content: "PropTech has made communication with my landlord so much easier. I can submit maintenance requests and track them in real-time!",
-                    icon: <Home className="h-5 w-5 text-primary" />,
-                  },
-                  {
-                    name: "Michael Chen",
-                    role: "Property Manager",
-                    content: "Managing multiple properties has never been this streamlined. The dashboard gives me all the insights I need at a glance.",
-                    icon: <Building2 className="h-5 w-5 text-primary" />,
-                  },
-                  {
-                    name: "Emily Rodriguez",
-                    role: "Tenant",
-                    content: "The payment tracking feature is a game-changer. I always know when my rent is due and can see my payment history easily.",
-                    icon: <Key className="h-5 w-5 text-primary" />,
-                  },
-                ].map((testimonial, index) => (
-                  <Card key={index} className="h-full relative overflow-hidden group hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
-                    <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                    <CardContent className="p-6 relative">
-                      <div className="mb-4 flex items-start gap-3">
-                        <div className="rounded-full bg-primary/10 p-2">
-                          {testimonial.icon}
-                        </div>
-                        <div className="flex-1">
-                          <div className="flex gap-1 mb-2">
-                            {Array.from({ length: 5 }).map((_, i) => (
-                              <CheckCircle2 key={i} className="h-4 w-4 text-yellow-400 fill-yellow-400" />
-                            ))}
-                          </div>
-                          <p className="text-muted-foreground italic leading-relaxed">"{testimonial.content}"</p>
-                        </div>
-                      </div>
-                      <div className="pt-4 border-t border-border">
-                        <p className="font-semibold text-foreground">{testimonial.name}</p>
-                        <p className="text-sm text-muted-foreground">{testimonial.role}</p>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </div>
+            <AnimatedTestimonials
+              testimonials={[
+                {
+                  name: "Sarah Johnson",
+                  role: "Tenant",
+                  content: "PropTech has made communication with my landlord so much easier. I can submit maintenance requests and track them in real-time!",
+                  icon: <Home className="h-5 w-5 text-primary" />,
+                },
+                {
+                  name: "Michael Chen",
+                  role: "Property Manager",
+                  content: "Managing multiple properties has never been this streamlined. The dashboard gives me all the insights I need at a glance.",
+                  icon: <Building2 className="h-5 w-5 text-primary" />,
+                },
+                {
+                  name: "Emily Rodriguez",
+                  role: "Tenant",
+                  content: "The payment tracking feature is a game-changer. I always know when my rent is due and can see my payment history easily.",
+                  icon: <Key className="h-5 w-5 text-primary" />,
+                },
+                {
+                  name: "David Thompson",
+                  role: "Landlord",
+                  content: "The maintenance management system is incredible. I can see all requests in one place and track progress effortlessly.",
+                  icon: <Building2 className="h-5 w-5 text-primary" />,
+                },
+                {
+                  name: "Lisa Park",
+                  role: "Tenant",
+                  content: "Real-time messaging with my landlord has eliminated all communication delays. Everything is instant and transparent!",
+                  icon: <Home className="h-5 w-5 text-primary" />,
+                },
+                {
+                  name: "Robert Martinez",
+                  role: "Property Manager",
+                  content: "The analytics dashboard helps me make data-driven decisions. I can see trends and optimize my property management strategy.",
+                  icon: <Building2 className="h-5 w-5 text-primary" />,
+                },
+              ]}
+            />
           </div>
         </section>
 

@@ -1,3 +1,4 @@
+import { useState, useMemo } from "react";
 import { Header } from "@/components/layout/Header";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
@@ -7,9 +8,25 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Badge } from "@/components/ui/badge";
-import { Filter, Calendar, User, DollarSign, MessageSquare } from "lucide-react";
+import { KanbanBoard } from "@/components/ui/kanban";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
+import { Filter, Calendar, User, DollarSign, MessageSquare, LayoutGrid, List, ChevronLeft, ChevronRight } from "lucide-react";
+
+type ViewType = "list" | "kanban";
 
 export default function LandlordMaintenance() {
+  const [viewType, setViewType] = useState<ViewType>("list");
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 5;
+
   const maintenanceRequests = [
     {
       id: 1,
@@ -69,7 +86,79 @@ export default function LandlordMaintenance() {
       createdDate: "Jan 21, 2025",
       updatedDate: "Jan 21, 2025",
     },
+    {
+      id: 5,
+      property: "Oak Residences",
+      unit: "5B",
+      tenant: "Alice Brown",
+      issue: "Heating system not working",
+      category: "HVAC",
+      priority: "High",
+      status: "resolved" as const,
+      description: "Heater stopped working during cold weather.",
+      createdDate: "Jan 10, 2025",
+      updatedDate: "Jan 15, 2025",
+      assignedTo: "HVAC Solutions Inc.",
+      estimatedCost: "$300",
+    },
+    {
+      id: 6,
+      property: "Maple Apartments",
+      unit: "1A",
+      tenant: "David Lee",
+      issue: "Door lock malfunction",
+      category: "General",
+      priority: "Medium",
+      status: "scheduled" as const,
+      description: "Front door lock is difficult to turn.",
+      createdDate: "Jan 19, 2025",
+      updatedDate: "Jan 20, 2025",
+      assignedTo: "Locksmith Pro",
+      scheduledDate: "Jan 25, 2025 - 10:00 AM",
+      estimatedCost: "$80",
+    },
+    {
+      id: 7,
+      property: "Oak Residences",
+      unit: "3D",
+      tenant: "Emma Wilson",
+      issue: "Bathroom tile cracked",
+      category: "General",
+      priority: "Low",
+      status: "submitted" as const,
+      description: "Several tiles in the shower are cracked.",
+      createdDate: "Jan 22, 2025",
+      updatedDate: "Jan 22, 2025",
+    },
+    {
+      id: 8,
+      property: "Maple Apartments",
+      unit: "6C",
+      tenant: "Chris Martinez",
+      issue: "Electrical outlet not working",
+      category: "Electrical",
+      priority: "High",
+      status: "in-progress" as const,
+      description: "Outlet in kitchen stopped working.",
+      createdDate: "Jan 20, 2025",
+      updatedDate: "Jan 21, 2025",
+      assignedTo: "Electric Solutions",
+      estimatedCost: "$120-150",
+    },
   ];
+
+  // Pagination logic
+  const totalPages = Math.ceil(maintenanceRequests.length / itemsPerPage);
+  const paginatedRequests = useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const endIndex = startIndex + itemsPerPage;
+    return maintenanceRequests.slice(startIndex, endIndex);
+  }, [currentPage, maintenanceRequests]);
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   const priorityColors = {
     High: "bg-error/10 text-error border-error/20",
@@ -95,6 +184,24 @@ export default function LandlordMaintenance() {
                 <p className="text-muted-foreground">
                   Triage, assign, and track maintenance requests across all properties
                 </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant={viewType === "list" ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setViewType("list")}
+                >
+                  <List className="h-4 w-4 mr-2" />
+                  List
+                </Button>
+                <Button
+                  variant={viewType === "kanban" ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setViewType("kanban")}
+                >
+                  <LayoutGrid className="h-4 w-4 mr-2" />
+                  Kanban
+                </Button>
               </div>
             </div>
 
@@ -147,8 +254,10 @@ export default function LandlordMaintenance() {
             </Card>
 
             {/* Maintenance Requests */}
-            <div className="space-y-4">
-              {maintenanceRequests.map((request) => (
+            {viewType === "list" ? (
+              <>
+                <div className="space-y-4">
+                  {paginatedRequests.map((request) => (
                 <Card key={request.id} className="shadow-card transition-all hover:shadow-elevated">
                   <CardHeader>
                     <div className="flex items-start justify-between">
@@ -234,8 +343,79 @@ export default function LandlordMaintenance() {
                     </div>
                   </CardContent>
                 </Card>
-              ))}
-            </div>
+                  ))}
+                </div>
+
+                {/* Pagination */}
+                {totalPages > 1 && (
+                  <div className="mt-8">
+                    <Pagination>
+                      <PaginationContent>
+                        <PaginationItem>
+                          <Button
+                            variant="ghost"
+                            size="default"
+                            onClick={() => handlePageChange(Math.max(1, currentPage - 1))}
+                            disabled={currentPage === 1}
+                            className="gap-1 pl-2.5"
+                          >
+                            <ChevronLeft className="h-4 w-4" />
+                            <span>Previous</span>
+                          </Button>
+                        </PaginationItem>
+                        
+                        {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => {
+                          if (
+                            page === 1 ||
+                            page === totalPages ||
+                            (page >= currentPage - 1 && page <= currentPage + 1)
+                          ) {
+                            return (
+                              <PaginationItem key={page}>
+                                <Button
+                                  variant={currentPage === page ? "outline" : "ghost"}
+                                  size="icon"
+                                  onClick={() => handlePageChange(page)}
+                                  className="h-9 w-9"
+                                >
+                                  {page}
+                                </Button>
+                              </PaginationItem>
+                            );
+                          } else if (page === currentPage - 2 || page === currentPage + 2) {
+                            return (
+                              <PaginationItem key={page}>
+                                <PaginationEllipsis />
+                              </PaginationItem>
+                            );
+                          }
+                          return null;
+                        })}
+                        
+                        <PaginationItem>
+                          <Button
+                            variant="ghost"
+                            size="default"
+                            onClick={() => handlePageChange(Math.min(totalPages, currentPage + 1))}
+                            disabled={currentPage === totalPages}
+                            className="gap-1 pr-2.5"
+                          >
+                            <span>Next</span>
+                            <ChevronRight className="h-4 w-4" />
+                          </Button>
+                        </PaginationItem>
+                      </PaginationContent>
+                    </Pagination>
+                  </div>
+                )}
+              </>
+            ) : (
+              <Card className="mt-6 shadow-card">
+                <CardContent className="p-4">
+                  <KanbanBoard items={maintenanceRequests} priorityColors={priorityColors} />
+                </CardContent>
+              </Card>
+            )}
           </div>
           </main>
         </div>
