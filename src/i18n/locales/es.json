@@ -1,0 +1,115 @@
+{
+  "common": {
+    "appName": "PropTech",
+    "welcome": "Bienvenido",
+    "loading": "Cargando...",
+    "error": "Error",
+    "success": "Éxito",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "create": "Crear",
+    "update": "Actualizar",
+    "search": "Buscar",
+    "filter": "Filtrar",
+    "noData": "No hay datos disponibles",
+    "confirm": "Confirmar",
+    "close": "Cerrar"
+  },
+  "auth": {
+    "login": "Iniciar sesión",
+    "signup": "Registrarse",
+    "logout": "Cerrar sesión",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "confirmPassword": "Confirmar contraseña",
+    "name": "Nombre",
+    "role": "Rol",
+    "forgotPassword": "¿Olvidaste tu contraseña?",
+    "rememberMe": "Recordarme",
+    "alreadyHaveAccount": "¿Ya tienes una cuenta?",
+    "dontHaveAccount": "¿No tienes una cuenta?",
+    "loginSuccess": "Sesión iniciada correctamente",
+    "logoutSuccess": "Sesión cerrada correctamente",
+    "invalidCredentials": "Correo electrónico o contraseña inválidos"
+  },
+  "navigation": {
+    "dashboard": "Panel de control",
+    "properties": "Propiedades",
+    "maintenance": "Mantenimiento",
+    "payments": "Pagos",
+    "messages": "Mensajes",
+    "profile": "Perfil",
+    "settings": "Configuración"
+  },
+  "dashboard": {
+    "title": "Panel de control",
+    "overview": "Resumen",
+    "recentActivity": "Actividad reciente",
+    "quickActions": "Acciones rápidas"
+  },
+  "properties": {
+    "title": "Propiedades",
+    "addProperty": "Agregar propiedad",
+    "editProperty": "Editar propiedad",
+    "propertyDetails": "Detalles de la propiedad",
+    "noProperties": "No se encontraron propiedades",
+    "address": "Dirección",
+    "city": "Ciudad",
+    "state": "Estado",
+    "zipCode": "Código postal",
+    "type": "Tipo",
+    "bedrooms": "Habitaciones",
+    "bathrooms": "Baños",
+    "rent": "Alquiler",
+    "status": "Estado"
+  },
+  "maintenance": {
+    "title": "Mantenimiento",
+    "createRequest": "Crear solicitud",
+    "requestDetails": "Detalles de la solicitud",
+    "noRequests": "No hay solicitudes de mantenimiento",
+    "title": "Título",
+    "description": "Descripción",
+    "category": "Categoría",
+    "priority": "Prioridad",
+    "status": "Estado",
+    "submitted": "Enviado",
+    "scheduled": "Programado",
+    "inProgress": "En progreso",
+    "resolved": "Resuelto",
+    "cancelled": "Cancelado"
+  },
+  "payments": {
+    "title": "Pagos",
+    "dueDate": "Fecha de vencimiento",
+    "paidDate": "Fecha de pago",
+    "amount": "Cantidad",
+    "status": "Estado",
+    "pending": "Pendiente",
+    "paid": "Pagado",
+    "overdue": "Vencido"
+  },
+  "messages": {
+    "title": "Mensajes",
+    "sendMessage": "Enviar mensaje",
+    "noMessages": "No hay mensajes",
+    "typeMessage": "Escribe un mensaje...",
+    "unread": "No leído"
+  },
+  "profile": {
+    "title": "Perfil",
+    "editProfile": "Editar perfil",
+    "personalInfo": "Información personal",
+    "changePassword": "Cambiar contraseña"
+  },
+  "errors": {
+    "generic": "Algo salió mal. Por favor, inténtalo de nuevo.",
+    "network": "Error de red. Por favor, verifica tu conexión.",
+    "unauthorized": "No estás autorizado para realizar esta acción.",
+    "notFound": "Recurso no encontrado.",
+    "validation": "Por favor, verifica tu entrada e inténtalo de nuevo."
+  }
+}
+

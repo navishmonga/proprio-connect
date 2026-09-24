@@ -1,0 +1,115 @@
+{
+  "common": {
+    "appName": "PropTech",
+    "welcome": "Bienvenue",
+    "loading": "Chargement...",
+    "error": "Erreur",
+    "success": "Succès",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "create": "Créer",
+    "update": "Mettre à jour",
+    "search": "Rechercher",
+    "filter": "Filtrer",
+    "noData": "Aucune donnée disponible",
+    "confirm": "Confirmer",
+    "close": "Fermer"
+  },
+  "auth": {
+    "login": "Se connecter",
+    "signup": "S'inscrire",
+    "logout": "Se déconnecter",
+    "email": "Email",
+    "password": "Mot de passe",
+    "confirmPassword": "Confirmer le mot de passe",
+    "name": "Nom",
+    "role": "Rôle",
+    "forgotPassword": "Mot de passe oublié?",
+    "rememberMe": "Se souvenir de moi",
+    "alreadyHaveAccount": "Vous avez déjà un compte?",
+    "dontHaveAccount": "Vous n'avez pas de compte?",
+    "loginSuccess": "Connexion réussie",
+    "logoutSuccess": "Déconnexion réussie",
+    "invalidCredentials": "Email ou mot de passe invalide"
+  },
+  "navigation": {
+    "dashboard": "Tableau de bord",
+    "properties": "Propriétés",
+    "maintenance": "Maintenance",
+    "payments": "Paiements",
+    "messages": "Messages",
+    "profile": "Profil",
+    "settings": "Paramètres"
+  },
+  "dashboard": {
+    "title": "Tableau de bord",
+    "overview": "Aperçu",
+    "recentActivity": "Activité récente",
+    "quickActions": "Actions rapides"
+  },
+  "properties": {
+    "title": "Propriétés",
+    "addProperty": "Ajouter une propriété",
+    "editProperty": "Modifier la propriété",
+    "propertyDetails": "Détails de la propriété",
+    "noProperties": "Aucune propriété trouvée",
+    "address": "Adresse",
+    "city": "Ville",
+    "state": "État",
+    "zipCode": "Code postal",
+    "type": "Type",
+    "bedrooms": "Chambres",
+    "bathrooms": "Salles de bain",
+    "rent": "Loyer",
+    "status": "Statut"
+  },
+  "maintenance": {
+    "title": "Maintenance",
+    "createRequest": "Créer une demande",
+    "requestDetails": "Détails de la demande",
+    "noRequests": "Aucune demande de maintenance",
+    "title": "Titre",
+    "description": "Description",
+    "category": "Catégorie",
+    "priority": "Priorité",
+    "status": "Statut",
+    "submitted": "Soumis",
+    "scheduled": "Planifié",
+    "inProgress": "En cours",
+    "resolved": "Résolu",
+    "cancelled": "Annulé"
+  },
+  "payments": {
+    "title": "Paiements",
+    "dueDate": "Date d'échéance",
+    "paidDate": "Date de paiement",
+    "amount": "Montant",
+    "status": "Statut",
+    "pending": "En attente",
+    "paid": "Payé",
+    "overdue": "En retard"
+  },
+  "messages": {
+    "title": "Messages",
+    "sendMessage": "Envoyer un message",
+    "noMessages": "Aucun message",
+    "typeMessage": "Tapez un message...",
+    "unread": "Non lu"
+  },
+  "profile": {
+    "title": "Profil",
+    "editProfile": "Modifier le profil",
+    "personalInfo": "Informations personnelles",
+    "changePassword": "Changer le mot de passe"
+  },
+  "errors": {
+    "generic": "Une erreur s'est produite. Veuillez réessayer.",
+    "network": "Erreur réseau. Veuillez vérifier votre connexion.",
+    "unauthorized": "Vous n'êtes pas autorisé à effectuer cette action.",
+    "notFound": "Ressource introuvable.",
+    "validation": "Veuillez vérifier votre saisie et réessayer."
+  }
+}
+
