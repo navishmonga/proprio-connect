@@ -7,7 +7,7 @@ import {
 import { Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
 import { Request, Response } from 'express';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'node:crypto';
 import { LoggerService } from '../../shared/services/logger/logger.service.js';
 
 @Injectable()
@@ -19,7 +19,7 @@ export class LoggingInterceptor implements NestInterceptor {
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
     const request = context.switchToHttp().getRequest<Request>();
     const response = context.switchToHttp().getResponse<Response>();
-    const requestId = uuidv4();
+    const requestId = randomUUID();
     const { method, originalUrl, ip } = request;
     const userAgent = request.get('user-agent') || '';
     const startTime = Date.now();
