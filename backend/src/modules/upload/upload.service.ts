@@ -117,10 +117,22 @@ export class UploadService {
   }
 
   private async uploadToLocal(file: Express.Multer.File): Promise<UploadResult> {
+    // SEC-09 fix: derive extension from MIME type, NOT from user-controlled originalname
+    const mimeToExt: Record<string, string> = {
+      'image/jpeg': '.jpg',
+      'image/png': '.png',
+      'image/gif': '.gif',
+      'image/webp': '.webp',
+    };
+    const ext = mimeToExt[file.mimetype] || '.jpg';
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
-    const ext = path.extname(file.originalname);
     const filename = `${uniqueSuffix}${ext}`;
-    const filepath = path.join(this.localUploadPath, filename);
+    const filepath = path.resolve(this.localUploadPath, filename);
+
+    // Guard: ensure the resolved path is still inside the upload directory
+    if (!filepath.startsWith(path.resolve(this.localUploadPath))) {
+      throw new BadRequestException('Invalid file path detected');
+    }
 
     await fs.promises.writeFile(filepath, file.buffer);
 
@@ -142,7 +154,12 @@ export class UploadService {
         this.logger.error(`Failed to delete from Cloudinary: ${(error as Error).message}`);
       }
     } else {
-      const filepath = path.join(this.localUploadPath, publicId);
+      // SEC-09 fix: resolve and guard against path traversal in publicId
+      const filepath = path.resolve(this.localUploadPath, path.basename(publicId));
+      if (!filepath.startsWith(path.resolve(this.localUploadPath))) {
+        this.logger.warn(`Blocked path traversal attempt in deleteImage: ${publicId}`);
+        return;
+      }
       if (fs.existsSync(filepath)) {
         await fs.promises.unlink(filepath);
         this.logger.log(`Image deleted locally: ${publicId}`);

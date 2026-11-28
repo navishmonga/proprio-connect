@@ -1,4 +1,4 @@
-import { plainToInstance } from 'class-transformer';
+import { plainToInstance, Type } from 'class-transformer';
 import {
   IsEnum,
   IsNumber,
@@ -19,10 +19,11 @@ class EnvironmentVariables {
   @IsOptional()
   NODE_ENV: Environment = Environment.Development;
 
+  @Type(() => Number)
   @IsNumber()
   @Min(1)
   @IsOptional()
-  PORT = 3000;
+  PORT: number = 3000;
 
   @IsString()
   MONGODB_URI!: string;
@@ -57,6 +58,7 @@ class EnvironmentVariables {
   @IsOptional()
   SMTP_HOST?: string;
 
+  @Type(() => Number)
   @IsNumber()
   @IsOptional()
   SMTP_PORT?: number;
@@ -68,10 +70,34 @@ class EnvironmentVariables {
   @IsString()
   @IsOptional()
   SMTP_PASS?: string;
+
+  @IsString()
+  @IsOptional()
+  GOOGLE_CLIENT_ID?: string;
+
+  @IsString()
+  @IsOptional()
+  GOOGLE_CLIENT_SECRET?: string;
+
+  @IsString()
+  @IsOptional()
+  GOOGLE_CALLBACK_URL?: string;
+
+  @IsString()
+  @IsOptional()
+  FRONTEND_URL?: string;
 }
 
+
+
 export function validate(config: Record<string, unknown>) {
-  const validatedConfig = plainToInstance(EnvironmentVariables, config, {
+  const transformed = {
+    ...config,
+    PORT: config.PORT !== undefined ? Number(config.PORT) : 3000,
+    SMTP_PORT: config.SMTP_PORT !== undefined ? Number(config.SMTP_PORT) : undefined,
+  };
+
+  const validatedConfig = plainToInstance(EnvironmentVariables, transformed, {
     enableImplicitConversion: true,
   });
 
@@ -85,3 +111,4 @@ export function validate(config: Record<string, unknown>) {
 
   return validatedConfig;
 }
+

@@ -8,7 +8,17 @@
       ]
     },
     "aceternityui": {
-        "command": "npx aceternityui-mcp"
+      "command": "npx aceternityui-mcp"
+    },
+    "mongodb": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mongodb-mcp-server@latest"
+      ],
+      "env": {
+        "MDB_MCP_CONNECTION_STRING": "mongodb+srv://monganavishkumar_db_user:TSWOYeCkZEVwz2rR@cluster0.ub8t9ci.mongodb.net/propio-connect"
       }
+    }
   }
 }

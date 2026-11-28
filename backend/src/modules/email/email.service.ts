@@ -71,24 +71,37 @@ export class EmailService {
     }
   }
 
+  async sendPasswordResetEmail(email: string, resetUrl: string): Promise<boolean> {
+    return this.sendEmail({
+      to: email,
+      subject: 'Reset Your PropiO Connect Password',
+      html: `
+        <h2>Password Reset Request</h2>
+        <p>You requested a password reset. Click the link below to set a new password:</p>
+        <p><a href="${resetUrl}" style="padding: 10px 20px; background-color: #2563eb; color: #fff; text-decoration: none; border-radius: 5px;">Reset Password</a></p>
+        <p>If you did not request this, please ignore this email.</p>
+        <p>Best regards,<br>PropiO Connect Team</p>
+      `,
+    });
+  }
+
   async sendMaintenanceNotification(
-    landlordEmail: string,
-    tenantName: string,
-    propertyName: string,
-    issueTitle: string,
+    recipientEmail: string,
+    title: string,
+    status: string,
+    notes?: string,
   ): Promise<boolean> {
     return this.sendEmail({
-      to: landlordEmail,
-      subject: `New Maintenance Request: ${issueTitle}`,
+      to: recipientEmail,
+      subject: `Maintenance Request Update: ${title} [${status.toUpperCase()}]`,
       html: `
-        <h2>New Maintenance Request</h2>
-        <p>A new maintenance request has been submitted:</p>
+        <h2>Maintenance Request Update</h2>
+        <p>Your maintenance request status has been updated:</p>
         <ul>
-          <li><strong>Property:</strong> ${propertyName}</li>
-          <li><strong>Tenant:</strong> ${tenantName}</li>
-          <li><strong>Issue:</strong> ${issueTitle}</li>
+          <li><strong>Request:</strong> ${title}</li>
+          <li><strong>New Status:</strong> ${status}</li>
+          ${notes ? `<li><strong>Notes:</strong> ${notes}</li>` : ''}
         </ul>
-        <p>Please log in to your dashboard to review and address this request.</p>
         <p>Best regards,<br>PropiO Connect Team</p>
       `,
     });
@@ -102,16 +115,16 @@ export class EmailService {
   ): Promise<boolean> {
     return this.sendEmail({
       to: tenantEmail,
-      subject: `Payment Reminder: $${amount} due on ${dueDate.toLocaleDateString()}`,
+      subject: `Rent Due Reminder: $${amount} due on ${new Date(dueDate).toLocaleDateString()}`,
       html: `
-        <h2>Payment Reminder</h2>
-        <p>This is a friendly reminder that your rent payment is due:</p>
+        <h2>Rent Due Reminder</h2>
+        <p>This is a reminder that your rent payment is due:</p>
         <ul>
           <li><strong>Property:</strong> ${propertyName}</li>
           <li><strong>Amount:</strong> $${amount}</li>
-          <li><strong>Due Date:</strong> ${dueDate.toLocaleDateString()}</li>
+          <li><strong>Due Date:</strong> ${new Date(dueDate).toLocaleDateString()}</li>
         </ul>
-        <p>Please ensure your payment is made on time to avoid late fees.</p>
+        <p>Please log in to your tenant portal to make payment.</p>
         <p>Best regards,<br>PropiO Connect Team</p>
       `,
     });
@@ -126,14 +139,14 @@ export class EmailService {
   ): Promise<boolean> {
     return this.sendEmail({
       to: tenantEmail,
-      subject: `Payment Confirmation: $${amount} received`,
+      subject: `Payment Received: $${amount}`,
       html: `
-        <h2>Payment Confirmation</h2>
-        <p>Thank you! Your payment has been received:</p>
+        <h2>Payment Received</h2>
+        <p>Thank you! We have received your rent payment:</p>
         <ul>
           <li><strong>Property:</strong> ${propertyName}</li>
           <li><strong>Amount:</strong> $${amount}</li>
-          <li><strong>Date:</strong> ${paidDate.toLocaleDateString()}</li>
+          <li><strong>Date:</strong> ${new Date(paidDate).toLocaleDateString()}</li>
           <li><strong>Transaction ID:</strong> ${transactionId}</li>
         </ul>
         <p>Best regards,<br>PropiO Connect Team</p>
@@ -141,25 +154,31 @@ export class EmailService {
     });
   }
 
-  async sendWelcomeEmail(
-    userEmail: string,
-    userName: string,
+  async sendLeaseExpiryNotification(
+    tenantEmail: string,
+    propertyName: string,
+    endDate: Date,
   ): Promise<boolean> {
+    return this.sendEmail({
+      to: tenantEmail,
+      subject: `Lease Expiration Notice: ${propertyName}`,
+      html: `
+        <h2>Lease Expiration Notice</h2>
+        <p>Your lease for <strong>${propertyName}</strong> is scheduled to end on <strong>${new Date(endDate).toLocaleDateString()}</strong>.</p>
+        <p>Please contact management regarding lease renewal or move-out arrangements.</p>
+        <p>Best regards,<br>PropiO Connect Team</p>
+      `,
+    });
+  }
+
+  async sendWelcomeEmail(userEmail: string, userName: string): Promise<boolean> {
     return this.sendEmail({
       to: userEmail,
       subject: 'Welcome to PropiO Connect!',
       html: `
         <h2>Welcome to PropiO Connect!</h2>
         <p>Hi ${userName},</p>
-        <p>Thank you for joining PropiO Connect, your property management solution.</p>
-        <p>With PropiO Connect you can:</p>
-        <ul>
-          <li>Manage your properties efficiently</li>
-          <li>Track maintenance requests</li>
-          <li>Handle payments seamlessly</li>
-          <li>Communicate with landlords/tenants directly</li>
-        </ul>
-        <p>If you have any questions, feel free to reach out to our support team.</p>
+        <p>Thank you for joining PropiO Connect.</p>
         <p>Best regards,<br>PropiO Connect Team</p>
       `,
     });

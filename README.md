@@ -1,73 +1,182 @@
-# Welcome to your Lovable project
+# ProprioConnect - Multi-Tenant Property Management System
 
-## Project info
+**ProprioConnect** is a modern, enterprise-ready Property Management System tailored for Owners, Property Managers, and Tenants with multi-tenancy isolation, hierarchical asset modeling (Properties ➔ Buildings ➔ Units), lease lifecycle tracking, automated rent schedules, simulated Stripe payments, maintenance workflows, background scheduled jobs, and analytics reporting.
 
-**URL**: https://lovable.dev/projects/b5d595a5-9c8e-4917-9a73-9e38629041ca
+---
 
-## How can I edit this code?
+## 🏗 Architecture Diagram
 
-There are several ways of editing your application.
+```mermaid
+graph TD
+    subgraph Client ["Client Applications (React + Vite + Tailwind + Shadcn)"]
+        UI_Owner["Owner Dashboard & Analytics"]
+        UI_Manager["Property Manager Operations"]
+        UI_Tenant["Tenant Resident Portal"]
+        UI_Auth["Auth, RBAC & Org Switcher"]
+    end
 
-**Use Lovable**
+    subgraph API_Gateway ["Backend REST API (NestJS + URI Versioning v1)"]
+        JWT_Auth["JWT & Passport Authentication"]
+        Org_Guard["Organization Isolation & RBAC Guard"]
+        Swagger["OpenAPI / Swagger (/docs)"]
+    end
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/b5d595a5-9c8e-4917-9a73-9e38629041ca) and start prompting.
+    subgraph Modules ["Backend Business Domain Modules"]
+        AuthMod["Auth & OAuth (Google Ready)"]
+        OrgMod["Organizations & Memberships"]
+        PropMod["Properties, Buildings & Units"]
+        TenantMod["Tenant Profiles, Assignments & Leases"]
+        PaymentMod["Rent Schedules & Stripe Simulation"]
+        MaintMod["Maintenance Workflow & Notes"]
+        ReportMod["Analytics & Reporting Engine"]
+        NotifMod["In-App & Email Notifications"]
+    end
 
-Changes made via Lovable will be committed automatically to this repo.
+    subgraph Background ["Background Processing (@nestjs/schedule)"]
+        Cron_Rent["Monthly Rent Generation"]
+        Cron_Remind["Rent Due & Expiry Reminders"]
+        Cron_Retry["Notification Retry Queue"]
+    end
 
-**Use your preferred IDE**
+    subgraph Database ["MongoDB Atlas Database Engine"]
+        DB_Users[("users")]
+        DB_Orgs[("organizations")]
+        DB_Props[("properties")]
+        DB_Bldgs[("buildings")]
+        DB_Units[("units")]
+        DB_Leases[("leases & unitassignments")]
+        DB_Rent[("rentschedules & payments")]
+        DB_Maint[("maintenances")]
+        DB_Notif[("notifications")]
+    end
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+    Client --> API_Gateway
+    API_Gateway --> Org_Guard
+    Org_Guard --> Modules
+    Background --> Modules
+    Modules --> Database
 ```
 
-**Edit a file directly in GitHub**
+---
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## 🚀 Features Matrix
 
-**Use GitHub Codespaces**
+### 1. Authentication & Multi-Tenancy
+- **User Authentication**:
+  - Email/password signup with role assignment
+  - JWT Login & Logout with access and refresh tokens
+  - Password reset with email verification tokens
+  - **Google OAuth**: Strategy and endpoints (`/api/v1/auth/google`, `/api/v1/auth/google/callback`, plus simulated instant OAuth demo login)
+- **Organizations (Multi-Tenancy)**:
+  - Create organizations with unique slug
+  - Manage organization members with role assignments
+  - Active organization switching across tenant sessions
+- **Role-Based Access Control (RBAC)**:
+  - **Owner**: Full portfolio governance, property addition, financial reports
+  - **Property Manager**: Building/unit operations, maintenance ticket dispatch, lease handling
+  - **Tenant**: Assigned unit overview, rent payments, service requests, emergency contacts
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+### 2. Property Management Hierarchy
+- **Properties**: Create property, edit details, soft archive property
+- **Buildings**: Add buildings to property, floor configuration, building descriptions
+- **Units**: Create units, status lifecycle (`Vacant`, `Occupied`, `Maintenance`), rent amounts, floor and dimension details
 
-## What technologies are used for this project?
+### 3. Tenant Management
+- **Tenant Profiles**: Personal information, contact numbers, bio notes, designated emergency contacts
+- **Tenant ↔ Unit Assignment**: Assign tenant to vacant unit, move tenant between units, historical assignment log
+- **Lease Management**: Start & end dates, contracted monthly rent, security deposits, lease statuses (`Active`, `Pending`, `Expired`, `Terminated`), document upload/attachment
 
-This project is built with:
+### 4. Rent & Payments
+- **Rent Schedule**: Monthly rent generation, due dates, statuses (`Pending`, `Paid`, `Overdue`)
+- **Payments**: Record manual payments (Cash, Check, Bank Transfer, Card), transaction ledger, outstanding balance calculation
+- **Payment Integration**:
+  - **Stripe Test Mode / Simulation**: One-click simulated checkout session
+  - **Payment Webhook**: Immediate status transition to `PAID` with receipt email and notification trigger
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+### 5. Maintenance Workflow
+- **Maintenance Requests**: Category selection, priority levels (`Low`, `Medium`, `High`, `Urgent`), description, photo attachments
+- **Request Pipeline**: `Open` ➔ `Assigned` ➔ `In Progress` ➔ `Completed`
+- **Assignment**: Assign responsible property manager
+- **Internal Notes**: Real-time operational staff notes thread
+- **Completion Timestamp**: Automatic recorded completion date and time
 
-## How can I deploy this project?
+### 6. Notifications & Background Workers
+- **Notification Types**: Rent due, Payment received, Maintenance update, Lease expiry
+- **Channels**: In-app notification center (bell dropdown with unread badge), Email notifications
+- **Background Processing**:
+  - Scheduled daily cron for monthly rent generation and due date reminders
+  - Automatic retry queue for failed email notifications
 
-Simply open [Lovable](https://lovable.dev/projects/b5d595a5-9c8e-4917-9a73-9e38629041ca) and click on Share -> Publish.
+### 7. Dashboard & Reporting
+- **Owner Dashboard**: Total active properties, portfolio occupancy rate, monthly rent roll, outstanding balance, unit distribution chart
+- **Manager Dashboard**: Open maintenance work queue, upcoming lease renewals (next 60 days), overdue rent invoices
+- **Reports**:
+  - Rent Collection Report (billed vs collected vs overdue over time)
+  - Occupancy Report (breakdown per property)
+  - Maintenance Summary Report (category breakdown and turnaround counts)
 
-## Can I connect a custom domain to my Lovable project?
+### 8. Backend Engineering
+- **REST API**: Clean versioned API (`/api/v1/...`) with pagination, filtering, and sorting
+- **Database**: MongoDB Mongoose with indexed schemas and relational references
+- **Infrastructure**: Multi-stage `Dockerfile`, `docker-compose.yml`, environment configuration
+- **Documentation**: OpenAPI / Swagger UI at `http://localhost:3000/docs`
 
-Yes, you can!
+---
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+## 🔑 Pre-Seeded Test Credentials
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+The database has been seeded with realistic demo data. All accounts use password: `Password123!`
+
+| Role | Name | Email | Password |
+| :--- | :--- | :--- | :--- |
+| **Owner** | Elena Rostova | `owner@proprio.com` | `Password123!` |
+| **Property Manager** | Marcus Vance | `manager1@proprio.com` | `Password123!` |
+| **Property Manager** | Sarah Jenkins | `manager2@proprio.com` | `Password123!` |
+| **Tenant** (Unit 101) | David Miller | `tenant1@proprio.com` | `Password123!` |
+| **Tenant** (Unit 102) | Sophia Chen | `tenant2@proprio.com` | `Password123!` |
+| **Tenant** (Studio S-101) | Liam Johnson | `tenant3@proprio.com` | `Password123!` |
+| **Tenant** (Unit S-201) | Amara Patel | `tenant4@proprio.com` | `Password123!` |
+
+*(You can also click the 1-click Quick Login demo buttons on the Sign In page!)*
+
+---
+
+## ⚡ Quickstart Guide
+
+### Option 1: Running with Local Node & npm
+
+#### 1. Backend Setup
+```bash
+cd backend
+npm install
+npm run build
+# Start backend server
+npm run start:dev
+```
+- API Base URL: `http://localhost:3000/api/v1`
+- Swagger Documentation: `http://localhost:3000/docs`
+
+#### 2. Frontend Setup
+```bash
+# In the project root:
+npm install
+npm run dev
+```
+- Web Application: `http://localhost:5173`
+
+#### 3. Database Re-seeding (Optional)
+```bash
+cd backend
+npm run db:seed
+```
+
+---
+
+### Option 2: Running with Docker Compose
+
+```bash
+docker compose up --build
+```
+- Frontend: `http://localhost:5173`
+- Backend API: `http://localhost:3000/api/v1`
+- Swagger Documentation: `http://localhost:3000/docs`

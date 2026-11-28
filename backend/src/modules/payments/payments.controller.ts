@@ -1,91 +1,80 @@
 import {
+  Body,
   Controller,
   Get,
   Post,
-  Body,
-  Patch,
-  Param,
-  Delete,
-  UseGuards,
   Query,
+  UseGuards,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiBearerAuth,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { PaymentsService } from './payments.service.js';
-import { CreatePaymentDto } from './dto/create-payment.dto.js';
-import { UpdatePaymentDto } from './dto/update-payment.dto.js';
+import { RecordPaymentDto } from './dto/record-payment.dto.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
-import { RolesGuard } from '../auth/guards/roles.guard.js';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
-import { Roles } from '../../common/decorators/roles.decorator.js';
-import { AuthenticatedUser } from '../../common/interfaces/index.js';
-import { USER_ROLES } from '../../common/constants/index.js';
+import type { UserDocument } from '../users/schemas/user.schema.js';
 
 @ApiTags('payments')
 @Controller('payments')
-@UseGuards(JwtAuthGuard, RolesGuard)
-@ApiBearerAuth('JWT-auth')
 export class PaymentsController {
   constructor(private readonly paymentsService: PaymentsService) {}
 
-  @Post()
-  @Roles(USER_ROLES.LANDLORD)
-  @ApiOperation({ summary: 'Create a new payment record (landlord only)' })
-  @ApiResponse({ status: 201, description: 'Payment created successfully' })
-  @ApiResponse({ status: 403, description: 'Only landlords can create payments' })
-  async create(
-    @Body() createPaymentDto: CreatePaymentDto,
-    @CurrentUser() user: AuthenticatedUser,
-  ) {
-    return this.paymentsService.create(createPaymentDto, user);
+  @Get('schedules')
+  @ApiBearerAuth('JWT-auth')
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({ summary: 'List rent schedules / invoices' })
+  @ApiQuery({ name: 'organizationId', required: false })
+  @ApiQuery({ name: 'tenantId', required: false })
+  @ApiQuery({ name: 'propertyId', required: false })
+  @ApiQuery({ name: 'status', required: false })
+  async getRentSchedules(@Query() query: any) {
+    return this.paymentsService.getRentSchedules(query);
   }
 
-  @Get()
-  @ApiOperation({ summary: 'Get all payments' })
-  @ApiQuery({ name: 'propertyId', required: false, description: 'Filter by property ID' })
-  @ApiQuery({ name: 'tenantId', required: false, description: 'Filter by tenant ID' })
-  @ApiResponse({ status: 200, description: 'Returns list of payments' })
-  async findAll(
-    @CurrentUser() user: AuthenticatedUser,
-    @Query('propertyId') propertyId?: string,
-    @Query('tenantId') tenantId?: string,
-  ) {
-    return this.paymentsService.findAll(user, propertyId, tenantId);
+  @Get('balance')
+  @ApiBearerAuth('JWT-auth')
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({ summary: 'Get outstanding balance for tenant or organization' })
+  @ApiQuery({ name: 'tenantId', required: false })
+  @ApiQuery({ name: 'organizationId', required: false })
+  async getOutstandingBalance(@Query() query: any) {
+    return this.paymentsService.getOutstandingBalance(
+      query.tenantId,
+      query.organizationId,
+    );
   }
 
-  @Get(':id')
-  @ApiOperation({ summary: 'Get payment by ID' })
-  @ApiResponse({ status: 200, description: 'Returns the payment' })
-  @ApiResponse({ status: 404, description: 'Payment not found' })
-  async findOne(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
-    return this.paymentsService.findById(id, user);
+  @Post('record')
+  @ApiBearerAuth('JWT-auth')
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({ summary: 'Record a payment manually' })
+  async recordPayment(@Body() dto: RecordPaymentDto) {
+    return this.paymentsService.recordPayment(dto);
   }
 
-  @Patch(':id')
-  @ApiOperation({ summary: 'Update payment' })
-  @ApiResponse({ status: 200, description: 'Payment updated successfully' })
-  @ApiResponse({ status: 404, description: 'Payment not found' })
-  async update(
-    @Param('id') id: string,
-    @Body() updatePaymentDto: UpdatePaymentDto,
-    @CurrentUser() user: AuthenticatedUser,
-  ) {
-    return this.paymentsService.update(id, updatePaymentDto, user);
+  @Post('stripe/create-checkout-session')
+  @ApiBearerAuth('JWT-auth')
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({ summary: 'Create Stripe test mode / simulation checkout session' })
+  async createStripeSession(@Body('rentScheduleId') rentScheduleId: string) {
+    return this.paymentsService.createStripeCheckoutSession(rentScheduleId);
   }
 
-  @Delete(':id')
-  @Roles(USER_ROLES.LANDLORD)
-  @ApiOperation({ summary: 'Delete payment (landlord only)' })
-  @ApiResponse({ status: 200, description: 'Payment deleted successfully' })
-  @ApiResponse({ status: 404, description: 'Payment not found' })
-  async remove(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
-    await this.paymentsService.remove(id, user);
-    return { message: 'Payment deleted successfully' };
+  @Post('webhook')
+  @ApiOperation({ summary: 'Payment webhook handler (Stripe or test simulation)' })
+  async handleWebhook(@Body() body: any) {
+    return this.paymentsService.handlePaymentWebhook(body);
+  }
+
+  @Get('history')
+  @ApiBearerAuth('JWT-auth')
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({ summary: 'Get payment transaction history' })
+  @ApiQuery({ name: 'organizationId', required: false })
+  @ApiQuery({ name: 'tenantId', required: false })
+  @ApiQuery({ name: 'propertyId', required: false })
+  @ApiQuery({ name: 'page', required: false })
+  @ApiQuery({ name: 'limit', required: false })
+  async getHistory(@Query() query: any) {
+    return this.paymentsService.getPaymentHistory(query);
   }
 }
-

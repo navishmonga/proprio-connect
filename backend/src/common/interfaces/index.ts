@@ -13,6 +13,8 @@ export interface AuthenticatedUser {
   id: string;
   email: string;
   role: UserRole;
+  currentOrganizationId?: string;
+  organizations?: Array<{ organizationId: string; role: UserRole; status: string }>;
 }
 
 export interface AuthenticatedRequest extends Request {

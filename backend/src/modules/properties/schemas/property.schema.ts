@@ -9,13 +9,16 @@ import {
 
 export type PropertyDocument = HydratedDocument<Property>;
 
+import { formatRef } from '../../../common/utils/schema.utils.js';
+
 @Schema({
   timestamps: true,
   toJSON: {
     virtuals: true,
     transform: (_doc: unknown, ret: Record<string, unknown>) => {
       ret.id = String(ret._id);
-      ret.landlordId = ret.landlordId ? String(ret.landlordId) : null;
+      ret.organizationId = formatRef(ret.organizationId);
+      ret.ownerId = formatRef(ret.ownerId);
       delete ret._id;
       delete ret.__v;
       return ret;
@@ -23,8 +26,11 @@ export type PropertyDocument = HydratedDocument<Property>;
   },
 })
 export class Property {
+  @Prop({ type: Types.ObjectId, ref: 'Organization', required: true })
+  organizationId!: Types.ObjectId;
+
   @Prop({ type: Types.ObjectId, ref: 'User', required: true })
-  landlordId!: Types.ObjectId;
+  ownerId!: Types.ObjectId;
 
   @Prop({ required: true, trim: true })
   name!: string;
@@ -48,22 +54,10 @@ export class Property {
   })
   type!: PropertyType;
 
-  @Prop({ required: true, min: 0 })
-  bedrooms!: number;
-
-  @Prop({ required: true, min: 0 })
-  bathrooms!: number;
-
-  @Prop({ min: 0, default: 0 })
-  squareFeet!: number;
-
-  @Prop({ required: true, min: 0 })
-  rent!: number;
-
   @Prop({
     required: true,
     enum: Object.values(PROPERTY_STATUS),
-    default: PROPERTY_STATUS.AVAILABLE,
+    default: PROPERTY_STATUS.ACTIVE,
   })
   status!: PropertyStatus;
 
@@ -76,9 +70,6 @@ export class Property {
   @Prop({ type: [String], default: [] })
   amenities!: string[];
 
-  @Prop({ type: Types.ObjectId, ref: 'User', default: null })
-  tenantId!: Types.ObjectId | null;
-
   // Virtual for id
   id!: string;
 
@@ -90,7 +81,7 @@ export class Property {
 export const PropertySchema = SchemaFactory.createForClass(Property);
 
 // Indexes
-PropertySchema.index({ landlordId: 1 });
-PropertySchema.index({ tenantId: 1 });
+PropertySchema.index({ organizationId: 1 });
+PropertySchema.index({ ownerId: 1 });
 PropertySchema.index({ status: 1 });
 PropertySchema.index({ city: 1, state: 1 });

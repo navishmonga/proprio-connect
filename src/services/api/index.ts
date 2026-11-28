@@ -4,5 +4,3 @@ export * from "./authApi";
 export * from "./propertyApi";
 export * from "./maintenanceApi";
 export * from "./paymentApi";
-export * from "./messageApi";
-

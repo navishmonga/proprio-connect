@@ -23,9 +23,9 @@ export default function Landing() {
   const { theme, setTheme } = useTheme();
   const features = [
     {
-      icon: MessageSquare,
-      title: "Real-Time Chat",
-      description: "Instant communication between landlords and tenants with message history and notifications.",
+      icon: Shield,
+      title: "Multi-Tenancy & RBAC",
+      description: "Dedicated organization workspaces with role-based access for Owners, Property Managers, and Tenants.",
       gradient: "from-blue-500/20 to-cyan-500/10",
       header: (
         <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-transparent to-transparent rounded-t-xl" />
@@ -102,9 +102,9 @@ export default function Landing() {
         <div className="container flex h-16 items-center justify-between px-4 md:px-6">
           <Link to="/" className="flex items-center gap-2">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary">
-              <span className="text-lg font-bold text-primary-foreground">PT</span>
+              <span className="text-lg font-bold text-primary-foreground">PC</span>
             </div>
-            <span className="text-lg font-semibold">PropTech</span>
+            <span className="text-lg font-bold tracking-tight">ProprioConnect</span>
           </Link>
           <nav className="flex items-center gap-4">
             {/* Theme Toggle */}
@@ -415,12 +415,12 @@ export default function Landing() {
             <div>
               <div className="mb-4 flex items-center gap-2">
                 <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary">
-                  <span className="text-lg font-bold text-primary-foreground">PT</span>
+                  <span className="text-lg font-bold text-primary-foreground">PC</span>
                 </div>
-                <span className="text-lg font-semibold">PropTech</span>
+                <span className="text-lg font-bold tracking-tight">ProprioConnect</span>
               </div>
               <p className="text-sm text-muted-foreground">
-                Modern property management for landlords and tenants.
+                Modern multi-tenant property operations for owners, property managers, and tenants.
               </p>
             </div>
             <div>
@@ -449,7 +449,7 @@ export default function Landing() {
             </div>
           </div>
           <div className="mt-12 border-t border-border pt-8 text-center text-sm text-muted-foreground">
-            <p>&copy; 2025 PropTech. All rights reserved.</p>
+            <p>&copy; 2026 ProprioConnect. All rights reserved.</p>
           </div>
         </div>
       </footer>

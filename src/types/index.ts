@@ -1,70 +1,200 @@
-/**
- * Central Types Export
- * 
- * All types are defined once in src/types/global.d.ts (App namespace)
- * This file re-exports them for convenience if you prefer explicit imports.
- * 
- * Recommended: Use global types (no import needed)
- *   const user: App.User = ...
- * 
- * Alternative: Import explicitly
- *   import type { User } from "@/types"
- */
+export type UserRole = "owner" | "manager" | "tenant" | "landlord";
 
-// Re-export all types from api.ts (which re-exports from global App namespace)
-export type {
-  User,
-  LoginRequest,
-  LoginResponse,
-  RegisterRequest,
-  RegisterResponse,
-  Property,
-  PropertyCreateRequest,
-  PropertyUpdateRequest,
-  MaintenanceRequest,
-  MaintenanceCreateRequest,
-  MaintenanceUpdateRequest,
-  Payment,
-  PaymentCreateRequest,
-  PaymentUpdateRequest,
-  Message,
-  MessageCreateRequest,
-  ApiError,
-  PaginatedResponse,
-} from "./api";
+export interface User {
+  id: string;
+  email: string;
+  name: string;
+  role: UserRole;
+  avatar?: string | null;
+  phone?: string | null;
+  bio?: string | null;
+  currentOrganizationId?: string | null;
+  emergencyContact?: {
+    name: string;
+    phone: string;
+    relationship: string;
+  };
+  createdAt?: string;
+  updatedAt?: string;
+}
 
-// Export type aliases for convenience
-export type UserRole = "landlord" | "tenant";
-export type PropertyType = "apartment" | "house" | "condo" | "townhouse";
-export type PropertyStatus = "available" | "occupied" | "maintenance";
-export type MaintenanceCategory = "plumbing" | "electrical" | "hvac" | "appliance" | "other";
-export type Priority = "low" | "medium" | "high" | "urgent";
-export type MaintenanceStatus = "submitted" | "scheduled" | "in-progress" | "resolved" | "cancelled";
-export type PaymentStatus = "pending" | "paid" | "overdue" | "cancelled";
-export type PaymentMethod = "bank_transfer" | "credit_card" | "check" | "cash";
-export type Theme = "light" | "dark" | "system";
+export interface OrganizationMember {
+  user: User | string;
+  role: UserRole;
+  joinedAt: string;
+}
 
-// Helper type for form data
-export type FormData<T> = T;
+export interface Organization {
+  id: string;
+  name: string;
+  slug: string;
+  ownerId: string;
+  members: OrganizationMember[];
+  createdAt: string;
+  updatedAt: string;
+}
 
-// Helper type for API responses
-export type ApiResponse<T> = {
-  data: T;
-  message?: string;
-};
+export interface Property {
+  id: string;
+  organizationId: string;
+  ownerId: string;
+  name: string;
+  address: string;
+  city: string;
+  state: string;
+  zipCode: string;
+  type: string;
+  status: "active" | "archived";
+  images: string[];
+  description?: string | null;
+  amenities: string[];
+  stats?: {
+    totalUnits: number;
+    occupiedUnits: number;
+    vacantUnits: number;
+    occupancyRate: number;
+  };
+  createdAt?: string;
+}
 
-// Helper type for pagination
-export type PaginationParams = {
-  page?: number;
-  limit?: number;
-  sortBy?: string;
-  sortOrder?: "asc" | "desc";
-};
+export interface Building {
+  id: string;
+  propertyId: string;
+  name: string;
+  description?: string | null;
+  totalFloors: number;
+  createdAt?: string;
+}
 
-// Helper type for filters
-export type FilterParams = {
-  search?: string;
-  status?: string;
-  [key: string]: unknown;
-};
+export interface Unit {
+  id: string;
+  propertyId: string;
+  buildingId?: string | null;
+  unitNumber: string;
+  floor: number;
+  bedrooms: number;
+  bathrooms: number;
+  squareFeet: number;
+  rentAmount: number;
+  status: "vacant" | "occupied" | "maintenance";
+  currentTenantId?: User | string | null;
+  description?: string | null;
+  amenities?: string[];
+  createdAt?: string;
+}
 
+export interface Lease {
+  id: string;
+  organizationId: string;
+  propertyId: Property | string;
+  unitId: Unit | string;
+  tenantId: User | string;
+  startDate: string;
+  endDate: string;
+  monthlyRent: number;
+  securityDeposit: number;
+  status: "pending" | "active" | "expired" | "terminated";
+  documents: { name: string; url: string; uploadedAt: string }[];
+  createdAt?: string;
+}
+
+export interface UnitAssignment {
+  id: string;
+  tenantId: User | string;
+  unitId: Unit | string;
+  propertyId: Property | string;
+  startDate: string;
+  endDate?: string | null;
+  status: "active" | "moved" | "terminated";
+  notes?: string | null;
+}
+
+export interface RentSchedule {
+  id: string;
+  organizationId: string;
+  leaseId: Lease | string;
+  tenantId: User | string;
+  unitId: Unit | string;
+  propertyId: Property | string;
+  dueDate: string;
+  amount: number;
+  status: "pending" | "paid" | "overdue";
+  period: string;
+  paidAt?: string | null;
+}
+
+export interface Payment {
+  id: string;
+  organizationId: string;
+  rentScheduleId?: string | null;
+  propertyId: Property | string;
+  unitId?: Unit | string | null;
+  tenantId: User | string;
+  amount: number;
+  paidDate: string;
+  status: "pending" | "paid" | "cancelled";
+  method: "stripe" | "bank_transfer" | "credit_card" | "cash" | "check";
+  transactionId?: string | null;
+  stripeSessionId?: string | null;
+  notes?: string | null;
+}
+
+export interface InternalNote {
+  authorId: string;
+  authorName: string;
+  text: string;
+  createdAt: string;
+}
+
+export interface MaintenanceRequest {
+  id: string;
+  organizationId: string;
+  propertyId: Property | string;
+  unitId?: Unit | string | null;
+  tenantId: User | string;
+  title: string;
+  description: string;
+  category: "plumbing" | "electrical" | "hvac" | "appliance" | "structural" | "pest" | "other";
+  priority: "low" | "medium" | "high" | "urgent";
+  status: "open" | "assigned" | "in_progress" | "completed";
+  images: string[];
+  assignedManagerId?: User | string | null;
+  internalNotes: InternalNote[];
+  completedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AppNotification {
+  id: string;
+  userId: string;
+  organizationId?: string | null;
+  type: "rent_due" | "payment_received" | "maintenance_update" | "lease_expiry";
+  channel: "in_app" | "email";
+  title: string;
+  message: string;
+  read: boolean;
+  deliveryStatus: "pending" | "sent" | "failed";
+  createdAt: string;
+}
+
+export interface OwnerDashboardData {
+  totalProperties: number;
+  totalUnits: number;
+  occupiedUnits: number;
+  vacantUnits: number;
+  maintenanceUnits: number;
+  occupancyRate: number;
+  monthlyRent: number;
+  outstandingPayments: number;
+  unpaidCount: number;
+  recentPayments: Payment[];
+}
+
+export interface ManagerDashboardData {
+  openMaintenanceRequests: number;
+  maintenanceItems: MaintenanceRequest[];
+  upcomingLeases: Lease[];
+  overduePayments: RentSchedule[];
+  totalOverdueAmount: number;
+}

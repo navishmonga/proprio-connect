@@ -12,10 +12,21 @@ interface AuthState {
   isLoading: boolean;
 }
 
+const savedToken = typeof window !== 'undefined' ? localStorage.getItem("auth_token") : null;
+const savedUser = (() => {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem("auth_user");
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+})();
+
 const initialState: AuthState = {
-  user: null,
-  token: localStorage.getItem("auth_token") || null,
-  isAuthenticated: false,
+  user: savedUser,
+  token: savedToken || null,
+  isAuthenticated: !!savedToken,
   isLoading: false,
 };
 
@@ -31,12 +42,14 @@ const authSlice = createSlice({
       state.token = action.payload.token;
       state.isAuthenticated = true;
       localStorage.setItem("auth_token", action.payload.token);
+      localStorage.setItem("auth_user", JSON.stringify(action.payload.user));
     },
     logout: (state) => {
       state.user = null;
       state.token = null;
       state.isAuthenticated = false;
       localStorage.removeItem("auth_token");
+      localStorage.removeItem("auth_user");
     },
     setLoading: (state, action: PayloadAction<boolean>) => {
       state.isLoading = action.payload;

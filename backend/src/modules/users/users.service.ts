@@ -17,14 +17,18 @@ export class UsersService {
   }
 
   async create(createUserDto: CreateUserDto): Promise<UserDocument> {
-    const existingUser = await this.userModel.findOne({ email: createUserDto.email });
+    const existingUser = await this.userModel.findOne({ email: createUserDto.email.toLowerCase() });
     if (existingUser) {
       throw new ConflictException('Email already exists');
     }
 
-    const hashedPassword = await bcrypt.hash(createUserDto.password, 12);
+    const hashedPassword = createUserDto.password
+      ? await bcrypt.hash(createUserDto.password, 12)
+      : null;
+
     const createdUser = new this.userModel({
       ...createUserDto,
+      email: createUserDto.email.toLowerCase(),
       password: hashedPassword,
     });
 
@@ -60,6 +64,12 @@ export class UsersService {
     return user;
   }
 
+  async updatePassword(id: string, newPassword: string): Promise<void> {
+    const hashedPassword = await bcrypt.hash(newPassword, 12);
+    await this.userModel.findByIdAndUpdate(id, { password: hashedPassword });
+    this.logger.log(`Password updated for user: ${id}`);
+  }
+
   async updateRefreshToken(id: string, refreshToken: string | null): Promise<void> {
     const hashedRefreshToken = refreshToken
       ? await bcrypt.hash(refreshToken, 12)
@@ -90,8 +100,8 @@ export class UsersService {
     this.logger.log(`User deactivated: ${result.email}`);
   }
 
-  async validatePassword(plainPassword: string, hashedPassword: string): Promise<boolean> {
+  async validatePassword(plainPassword: string, hashedPassword?: string): Promise<boolean> {
+    if (!hashedPassword) return false;
     return bcrypt.compare(plainPassword, hashedPassword);
   }
 }
-

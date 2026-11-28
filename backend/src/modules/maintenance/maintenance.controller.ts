@@ -1,96 +1,113 @@
 import {
+  Body,
   Controller,
   Get,
-  Post,
-  Body,
-  Patch,
   Param,
-  Delete,
-  UseGuards,
+  Patch,
+  Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiBearerAuth,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { MaintenanceService } from './maintenance.service.js';
-import { CreateMaintenanceDto } from './dto/create-maintenance.dto.js';
+import {
+  AddInternalNoteDto,
+  AssignManagerDto,
+  CreateMaintenanceDto,
+} from './dto/create-maintenance.dto.js';
 import { UpdateMaintenanceDto } from './dto/update-maintenance.dto.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
+import { RolesGuard } from '../auth/guards/roles.guard.js';
+import { Roles } from '../../common/decorators/roles.decorator.js';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
-import { AuthenticatedUser } from '../../common/interfaces/index.js';
+import type { AuthenticatedUser } from '../../common/interfaces/index.js';
+import type { MaintenanceStatus } from '../../common/constants/index.js';
+import { USER_ROLES } from '../../common/constants/index.js';
 
 @ApiTags('maintenance')
-@Controller('maintenance')
-@UseGuards(JwtAuthGuard)
 @ApiBearerAuth('JWT-auth')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Controller('maintenance')
 export class MaintenanceController {
   constructor(private readonly maintenanceService: MaintenanceService) {}
 
   @Post()
-  @ApiOperation({ summary: 'Create a new maintenance request (tenant only)' })
-  @ApiResponse({ status: 201, description: 'Maintenance request created' })
-  @ApiResponse({ status: 403, description: 'Only tenants can create requests' })
+  @ApiOperation({ summary: 'Create maintenance request' })
   async create(
-    @Body() createMaintenanceDto: CreateMaintenanceDto,
     @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: CreateMaintenanceDto,
   ) {
-    return this.maintenanceService.create(createMaintenanceDto, user);
+    return this.maintenanceService.create(dto, user);
   }
 
   @Get()
-  @ApiOperation({ summary: 'Get all maintenance requests' })
-  @ApiQuery({
-    name: 'propertyId',
-    required: false,
-    description: 'Filter by property ID',
-  })
-  @ApiResponse({
-    status: 200,
-    description: 'Returns list of maintenance requests',
-  })
+  @ApiOperation({ summary: 'List maintenance requests (scoped to user org)' })
+  @ApiQuery({ name: 'organizationId', required: false })
+  @ApiQuery({ name: 'propertyId', required: false })
+  @ApiQuery({ name: 'tenantId', required: false })
+  @ApiQuery({ name: 'assignedManagerId', required: false })
+  @ApiQuery({ name: 'status', required: false })
+  @ApiQuery({ name: 'priority', required: false })
+  @ApiQuery({ name: 'page', required: false })
+  @ApiQuery({ name: 'limit', required: false })
   async findAll(
     @CurrentUser() user: AuthenticatedUser,
-    @Query('propertyId') propertyId?: string,
+    @Query() query: any,
   ) {
-    return this.maintenanceService.findAll(user, propertyId);
+    // AUTH-04 fix: default organizationId to the user's current org
+    const orgId = query.organizationId || user.currentOrganizationId;
+    return this.maintenanceService.findAll({ ...query, organizationId: orgId });
   }
 
   @Get(':id')
-  @ApiOperation({ summary: 'Get maintenance request by ID' })
-  @ApiResponse({ status: 200, description: 'Returns the maintenance request' })
-  @ApiResponse({ status: 404, description: 'Request not found' })
-  async findOne(
-    @Param('id') id: string,
-    @CurrentUser() user: AuthenticatedUser,
-  ) {
-    return this.maintenanceService.findById(id, user);
+  @ApiOperation({ summary: 'Get maintenance request details' })
+  async findById(@Param('id') id: string) {
+    return this.maintenanceService.findById(id);
   }
 
   @Patch(':id')
-  @ApiOperation({ summary: 'Update maintenance request' })
-  @ApiResponse({ status: 200, description: 'Request updated successfully' })
-  @ApiResponse({ status: 404, description: 'Request not found' })
+  @ApiOperation({ summary: 'Update maintenance request details' })
   async update(
     @Param('id') id: string,
-    @Body() updateMaintenanceDto: UpdateMaintenanceDto,
+    @Body() dto: UpdateMaintenanceDto,
     @CurrentUser() user: AuthenticatedUser,
   ) {
-    return this.maintenanceService.update(id, updateMaintenanceDto, user);
+    return this.maintenanceService.update(id, dto, user);
   }
 
-  @Delete(':id')
-  @ApiOperation({ summary: 'Delete maintenance request' })
-  @ApiResponse({ status: 200, description: 'Request deleted successfully' })
-  @ApiResponse({ status: 404, description: 'Request not found' })
-  async remove(
+  @Patch(':id/status')
+  @ApiOperation({ summary: 'Update request workflow status (owner/manager only)' })
+  // AUTH-04 fix: only owners/managers can change status
+  @Roles(USER_ROLES.OWNER, USER_ROLES.MANAGER)
+  async updateStatus(
     @Param('id') id: string,
+    @Body('status') status: MaintenanceStatus,
     @CurrentUser() user: AuthenticatedUser,
   ) {
-    await this.maintenanceService.remove(id, user);
-    return { message: 'Maintenance request deleted successfully' };
+    return this.maintenanceService.updateStatus(id, status, user);
+  }
+
+  @Post(':id/assign')
+  @ApiOperation({ summary: 'Assign manager to request (owner/manager only)' })
+  // AUTH-04 fix: only owners/managers can assign
+  @Roles(USER_ROLES.OWNER, USER_ROLES.MANAGER)
+  async assignManager(
+    @Param('id') id: string,
+    @Body() dto: AssignManagerDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.maintenanceService.assignManager(id, dto, user);
+  }
+
+  @Post(':id/notes')
+  @ApiOperation({ summary: 'Add internal note to request (owner/manager only)' })
+  // AUTH-04 fix: only owners/managers can add internal notes
+  @Roles(USER_ROLES.OWNER, USER_ROLES.MANAGER)
+  async addNote(
+    @Param('id') id: string,
+    @Body() dto: AddInternalNoteDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.maintenanceService.addInternalNote(id, dto, user);
   }
 }

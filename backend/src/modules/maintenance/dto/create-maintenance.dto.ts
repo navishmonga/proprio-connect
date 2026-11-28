@@ -1,4 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
 import {
   IsString,
   IsEnum,
@@ -6,7 +7,6 @@ import {
   IsArray,
   MinLength,
   MaxLength,
-  IsUrl,
   IsMongoId,
 } from 'class-validator';
 import {
@@ -17,22 +17,37 @@ import {
 } from '../../../common/constants/index.js';
 
 export class CreateMaintenanceDto {
-  @ApiProperty({ example: 'prop-123', description: 'Property ID' })
+  @ApiPropertyOptional({ example: '60d0fe4f5311236168a109ca', description: 'Property ID' })
   @IsMongoId()
-  propertyId!: string;
+  @IsOptional()
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  propertyId?: string;
+
+  @ApiPropertyOptional({ example: '60d0fe4f5311236168a109cc', description: 'Unit ID' })
+  @IsMongoId()
+  @IsOptional()
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  unitId?: string;
+
+  @ApiPropertyOptional({ example: '60d0fe4f5311236168a109cb', description: 'Organization ID' })
+  @IsMongoId()
+  @IsOptional()
+  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+  organizationId?: string;
+
 
   @ApiProperty({ example: 'Leaky Faucet', description: 'Issue title' })
   @IsString()
-  @MinLength(5)
+  @MinLength(3)
   @MaxLength(100)
   title!: string;
 
   @ApiProperty({
-    example: 'The kitchen faucet is leaking continuously',
+    example: 'The kitchen faucet is leaking continuously under the sink.',
     description: 'Detailed description',
   })
   @IsString()
-  @MinLength(10)
+  @MinLength(5)
   @MaxLength(2000)
   description!: string;
 
@@ -55,10 +70,22 @@ export class CreateMaintenanceDto {
 
   @ApiPropertyOptional({
     example: ['https://example.com/leak.jpg'],
-    description: 'Issue images',
+    description: 'Issue images or photos',
   })
   @IsOptional()
   @IsArray()
-  @IsUrl({}, { each: true })
   images?: string[];
+}
+
+export class AddInternalNoteDto {
+  @ApiProperty({ example: 'Plumber contacted, scheduled for tomorrow 10am' })
+  @IsString()
+  @MinLength(2)
+  text!: string;
+}
+
+export class AssignManagerDto {
+  @ApiProperty({ example: '60d0fe4f5311236168a109ce' })
+  @IsMongoId()
+  managerId!: string;
 }

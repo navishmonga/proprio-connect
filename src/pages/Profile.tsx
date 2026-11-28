@@ -1,253 +1,252 @@
-import { Header } from "@/components/layout/Header";
-import { Sidebar } from "@/components/layout/Sidebar";
-import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
-import { Separator } from "@/components/ui/separator";
+import { useEffect, useState } from "react";
+import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { User, Bell, Shield, CreditCard } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { apiClient } from "@/lib/apiClient";
+import type { User } from "@/types";
+import { User as UserIcon, ShieldAlert, KeyRound, Building, Phone, Mail } from "lucide-react";
+import { toast } from "sonner";
 
 export default function Profile() {
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  // Form states
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [bio, setBio] = useState("");
+  const [emergencyContact, setEmergencyContact] = useState({
+    name: "",
+    phone: "",
+    relationship: "",
+  });
+
+  // Password reset form
+  const [newPassword, setNewPassword] = useState("");
+
+  useEffect(() => {
+    async function load() {
+      try {
+        const u = await apiClient.auth.me();
+        setUser(u);
+        setName(u.name || "");
+        setPhone(u.phone || "");
+        setBio(u.bio || "");
+        setEmergencyContact({
+          name: u.emergencyContact?.name || "",
+          phone: u.emergencyContact?.phone || "",
+          relationship: u.emergencyContact?.relationship || "",
+        });
+      } catch {
+        // ignore
+      } finally {
+        setLoading(false);
+      }
+    }
+    load();
+  }, []);
+
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const updated = await apiClient.tenants.updateProfile({
+        name,
+        phone,
+        bio,
+        emergencyContact,
+      });
+      setUser(updated);
+      toast.success("Profile and emergency contact updated successfully!");
+    } catch (err: any) {
+      toast.error(err.message || "Failed to update profile");
+    }
+  };
+
+  const handleUpdatePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newPassword || newPassword.length < 8) {
+      toast.error("Password must be at least 8 characters");
+      return;
+    }
+
+    try {
+      const res = await apiClient.auth.forgotPassword(user?.email || "");
+      if (res.resetToken) {
+        await apiClient.auth.resetPassword({
+          token: res.resetToken,
+          newPassword,
+        });
+        toast.success("Password updated successfully!");
+        setNewPassword("");
+      }
+    } catch (err: any) {
+      toast.error(err.message || "Failed to update password");
+    }
+  };
+
   return (
-    <SidebarProvider>
-      <Sidebar userRole="tenant" />
-      <SidebarInset>
-        <Header userRole="tenant" userName="Sarah Johnson" unreadNotifications={3} />
-        <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
-          <div className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
-            <SidebarTrigger className="-ml-1" />
-            <Separator orientation="vertical" className="mr-2 h-4" />
-          </div>
-          <main className="flex-1 overflow-y-auto bg-background p-6 md:p-8">
-          <div className="mx-auto max-w-4xl space-y-8">
-            <div>
-              <h1 className="mb-2 text-3xl font-bold">Profile & Settings</h1>
-              <p className="text-muted-foreground">
-                Manage your account settings and preferences
-              </p>
-            </div>
-
-            <Tabs defaultValue="profile" className="space-y-6">
-              <TabsList>
-                <TabsTrigger value="profile">Profile</TabsTrigger>
-                <TabsTrigger value="notifications">Notifications</TabsTrigger>
-                <TabsTrigger value="security">Security</TabsTrigger>
-              </TabsList>
-
-              <TabsContent value="profile" className="space-y-6">
-                <Card className="shadow-card">
-                  <CardHeader>
-                    <CardTitle>Personal Information</CardTitle>
-                    <CardDescription>Update your personal details</CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-6">
-                    <div className="flex items-center gap-6">
-                      <Avatar className="h-20 w-20">
-                        <AvatarFallback className="bg-primary text-2xl text-primary-foreground">
-                          SJ
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="space-y-2">
-                        <Button size="sm">Upload Photo</Button>
-                        <p className="text-xs text-muted-foreground">
-                          PNG, JPG up to 5MB
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      <div className="space-y-2">
-                        <Label htmlFor="first-name">First Name</Label>
-                        <Input id="first-name" defaultValue="Sarah" />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="last-name">Last Name</Label>
-                        <Input id="last-name" defaultValue="Johnson" />
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="email">Email</Label>
-                      <Input id="email" type="email" defaultValue="sarah.johnson@email.com" />
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="phone">Phone Number</Label>
-                      <Input id="phone" type="tel" defaultValue="+1 (555) 123-4567" />
-                    </div>
-
-                    <div className="flex justify-end">
-                      <Button>Save Changes</Button>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card className="shadow-card">
-                  <CardHeader>
-                    <CardTitle>Unit Information</CardTitle>
-                    <CardDescription>Your current rental details</CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      <div>
-                        <p className="text-sm text-muted-foreground">Property</p>
-                        <p className="font-medium">Maple Apartments</p>
-                      </div>
-                      <div>
-                        <p className="text-sm text-muted-foreground">Unit Number</p>
-                        <p className="font-medium">4B</p>
-                      </div>
-                      <div>
-                        <p className="text-sm text-muted-foreground">Address</p>
-                        <p className="font-medium">123 Main Street</p>
-                      </div>
-                      <div>
-                        <p className="text-sm text-muted-foreground">Lease End</p>
-                        <p className="font-medium">March 31, 2025</p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </TabsContent>
-
-              <TabsContent value="notifications" className="space-y-6">
-                <Card className="shadow-card">
-                  <CardHeader>
-                    <CardTitle>Email Notifications</CardTitle>
-                    <CardDescription>Manage what emails you receive</CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div className="space-y-0.5">
-                        <p className="font-medium">New Messages</p>
-                        <p className="text-sm text-muted-foreground">
-                          Get notified when you receive a message
-                        </p>
-                      </div>
-                      <Switch defaultChecked />
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <div className="space-y-0.5">
-                        <p className="font-medium">Maintenance Updates</p>
-                        <p className="text-sm text-muted-foreground">
-                          Updates on your maintenance requests
-                        </p>
-                      </div>
-                      <Switch defaultChecked />
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <div className="space-y-0.5">
-                        <p className="font-medium">Payment Reminders</p>
-                        <p className="text-sm text-muted-foreground">
-                          Reminders before rent is due
-                        </p>
-                      </div>
-                      <Switch defaultChecked />
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <div className="space-y-0.5">
-                        <p className="font-medium">Property Updates</p>
-                        <p className="text-sm text-muted-foreground">
-                          News and announcements from your landlord
-                        </p>
-                      </div>
-                      <Switch />
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card className="shadow-card">
-                  <CardHeader>
-                    <CardTitle>Push Notifications</CardTitle>
-                    <CardDescription>Control browser push notifications</CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div className="space-y-0.5">
-                        <p className="font-medium">Enable Push Notifications</p>
-                        <p className="text-sm text-muted-foreground">
-                          Receive instant updates in your browser
-                        </p>
-                      </div>
-                      <Switch />
-                    </div>
-                  </CardContent>
-                </Card>
-              </TabsContent>
-
-              <TabsContent value="security" className="space-y-6">
-                <Card className="shadow-card">
-                  <CardHeader>
-                    <CardTitle>Change Password</CardTitle>
-                    <CardDescription>Update your password regularly for security</CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="current-password">Current Password</Label>
-                      <Input id="current-password" type="password" />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="new-password">New Password</Label>
-                      <Input id="new-password" type="password" />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="confirm-password">Confirm New Password</Label>
-                      <Input id="confirm-password" type="password" />
-                    </div>
-                    <Button>Update Password</Button>
-                  </CardContent>
-                </Card>
-
-                <Card className="shadow-card">
-                  <CardHeader>
-                    <CardTitle>Two-Factor Authentication</CardTitle>
-                    <CardDescription>Add an extra layer of security to your account</CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="flex items-center justify-between rounded-lg border border-border p-4">
-                      <div className="space-y-0.5">
-                        <p className="font-medium">2FA Status</p>
-                        <p className="text-sm text-muted-foreground">Not enabled</p>
-                      </div>
-                      <Button variant="outline">Enable 2FA</Button>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card className="border-destructive/20 shadow-card">
-                  <CardHeader>
-                    <CardTitle className="text-destructive">Danger Zone</CardTitle>
-                    <CardDescription>Irreversible account actions</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-4">
-                      <div>
-                        <h4 className="mb-2 font-medium">Download Your Data</h4>
-                        <p className="mb-4 text-sm text-muted-foreground">
-                          Request a copy of all your account data
-                        </p>
-                        <Button variant="outline">Request Data Export</Button>
-                      </div>
-                      <div className="pt-4 border-t border-border">
-                        <h4 className="mb-2 font-medium text-destructive">Delete Account</h4>
-                        <p className="mb-4 text-sm text-muted-foreground">
-                          Permanently delete your account and all associated data
-                        </p>
-                        <Button variant="destructive">Delete Account</Button>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </TabsContent>
-            </Tabs>
-          </div>
-          </main>
+    <DashboardLayout>
+      <div className="space-y-6 max-w-4xl">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Profile & Contact Settings</h1>
+          <p className="text-muted-foreground text-sm">
+            Manage your personal profile, role permissions, and designated emergency contact.
+          </p>
         </div>
-      </SidebarInset>
-    </SidebarProvider>
+
+        {/* OVERVIEW BADGE CARD */}
+        <Card className="border-border/60 shadow-sm">
+          <CardContent className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              {user?.avatar ? (
+                <img src={user.avatar} alt={user.name} className="h-16 w-16 rounded-full object-cover border" />
+              ) : (
+                <div className="h-16 w-16 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-2xl">
+                  {user?.name?.charAt(0) || "U"}
+                </div>
+              )}
+              <div>
+                <h2 className="text-xl font-bold">{user?.name}</h2>
+                <p className="text-xs text-muted-foreground flex items-center gap-1.5 mt-0.5">
+                  <Mail className="h-3 w-3" /> {user?.email}
+                </p>
+                <div className="flex items-center gap-2 mt-2">
+                  <Badge variant="outline" className="capitalize text-xs font-semibold">
+                    Role: {user?.role?.replace('_', ' ')}
+                  </Badge>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* PROFILE & EMERGENCY CONTACT FORM */}
+        <form onSubmit={handleSaveProfile} className="space-y-6">
+          <Card className="border-border/60 shadow-sm">
+            <CardHeader>
+              <CardTitle className="text-base flex items-center gap-2">
+                <UserIcon className="h-4 w-4 text-primary" /> Personal Information
+              </CardTitle>
+              <CardDescription>Your contact information within the organization</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="prof-name">Full Name</Label>
+                  <Input
+                    id="prof-name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="prof-phone">Phone Number</Label>
+                  <Input
+                    id="prof-phone"
+                    type="tel"
+                    placeholder="+1 (555) 000-0000"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="prof-bio">Bio / Notes</Label>
+                <Textarea
+                  id="prof-bio"
+                  placeholder="Tell staff a bit about yourself or tenancy notes..."
+                  value={bio}
+                  onChange={(e) => setBio(e.target.value)}
+                />
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* EMERGENCY CONTACT SECTION */}
+          <Card className="border-border/60 shadow-sm">
+            <CardHeader>
+              <CardTitle className="text-base flex items-center gap-2">
+                <ShieldAlert className="h-4 w-4 text-amber-500" /> Emergency Contact
+              </CardTitle>
+              <CardDescription>
+                Designated contact in the event of building emergencies or urgent inquiries.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="em-name">Contact Name</Label>
+                  <Input
+                    id="em-name"
+                    placeholder="Full name"
+                    value={emergencyContact.name}
+                    onChange={(e) =>
+                      setEmergencyContact({ ...emergencyContact, name: e.target.value })
+                    }
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="em-rel">Relationship</Label>
+                  <Input
+                    id="em-rel"
+                    placeholder="e.g. Spouse, Parent, Sibling"
+                    value={emergencyContact.relationship}
+                    onChange={(e) =>
+                      setEmergencyContact({ ...emergencyContact, relationship: e.target.value })
+                    }
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="em-phone">Contact Phone</Label>
+                  <Input
+                    id="em-phone"
+                    type="tel"
+                    placeholder="+1 (555) 999-9999"
+                    value={emergencyContact.phone}
+                    onChange={(e) =>
+                      setEmergencyContact({ ...emergencyContact, phone: e.target.value })
+                    }
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-end pt-2">
+                <Button type="submit">Save Profile Changes</Button>
+              </div>
+            </CardContent>
+          </Card>
+        </form>
+
+        {/* SECURITY & PASSWORD CHANGE */}
+        <Card className="border-border/60 shadow-sm">
+          <CardHeader>
+            <CardTitle className="text-base flex items-center gap-2">
+              <KeyRound className="h-4 w-4 text-primary" /> Security & Password
+            </CardTitle>
+            <CardDescription>Update your login credentials</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleUpdatePassword} className="space-y-4 max-w-md">
+              <div className="space-y-2">
+                <Label htmlFor="new-pwd">New Password</Label>
+                <Input
+                  id="new-pwd"
+                  type="password"
+                  placeholder="Min 8 characters"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                />
+              </div>
+              <Button type="submit" variant="outline">Update Password</Button>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+    </DashboardLayout>
   );
 }

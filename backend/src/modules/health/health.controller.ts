@@ -31,12 +31,13 @@ export class HealthController {
       // Memory health check (heap should not exceed 300MB)
       () => this.memory.checkHeap('memory_heap', 300 * 1024 * 1024),
 
-      // Disk health check (should have at least 10% free space)
+      // Disk health check (fail if used exceeds 95%)
       () =>
         this.disk.checkStorage('disk', {
           path: process.platform === 'win32' ? 'C:\\' : '/',
-          thresholdPercent: 0.1,
+          thresholdPercent: 0.95,
         }),
+
     ]);
   }
 
