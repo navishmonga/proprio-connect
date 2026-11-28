@@ -30,10 +30,11 @@ export class LoggerService implements NestLoggerService {
       formats.push(winston.format.json());
     }
 
+    const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
     const transports: winston.transport[] = [new winston.transports.Console()];
 
-    // File transport for production
-    if (nodeEnv === 'production') {
+    // File transport for non-serverless production
+    if (nodeEnv === 'production' && !isServerless) {
       transports.push(
         new winston.transports.File({
           filename: 'logs/error.log',
@@ -53,12 +54,16 @@ export class LoggerService implements NestLoggerService {
       level: logLevel,
       format: winston.format.combine(...formats),
       transports,
-      exceptionHandlers: [
-        new winston.transports.File({ filename: 'logs/exceptions.log' }),
-      ],
-      rejectionHandlers: [
-        new winston.transports.File({ filename: 'logs/rejections.log' }),
-      ],
+      ...(isServerless
+        ? {}
+        : {
+            exceptionHandlers: [
+              new winston.transports.File({ filename: 'logs/exceptions.log' }),
+            ],
+            rejectionHandlers: [
+              new winston.transports.File({ filename: 'logs/rejections.log' }),
+            ],
+          }),
     });
   }
 

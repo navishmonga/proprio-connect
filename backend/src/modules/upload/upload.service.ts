@@ -41,7 +41,10 @@ export class UploadService {
       this.logger.log('Cloudinary not configured, using local storage');
     }
 
-    this.localUploadPath = path.join(process.cwd(), 'uploads');
+    const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+    this.localUploadPath = isServerless
+      ? path.join('/tmp', 'uploads')
+      : path.join(process.cwd(), 'uploads');
     this.ensureUploadDirectory();
   }
 
